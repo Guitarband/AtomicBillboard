@@ -126,3 +126,16 @@
 
 .industry-caption small {display:block;font-size:13px;color:var(--report-blue);font-variant-numeric:tabular-nums;margin-top:3px}
 .department-letter small,.family-entry summary small {color:var(--report-blue);font-weight:600;font-variant-numeric:tabular-nums}
+
+.role-finder {background:white;border:1px solid var(--line);border-radius:6px;padding:clamp(14px,2vw,24px)}
+.family-filters {display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.family-filters label {margin:0;font-size:14px}
+.family-filters input,.family-filters select,.branch-picker select {width:100%;height:42px;margin-top:4px;border:1px solid #acb9b1;background:white;color:#17382b;border-radius:4px;padding:6px 10px;font:inherit}
+.role-finder>p,.family-pager span {font-size:14px;color:#53645b}
+.family-shelf {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}
+.family-entry summary small {white-space:nowrap;display:inline-block}
+.family-profiles ul {list-style:none}
+.family-pager {display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.family-pager button {padding:6px 12px}
+.family-pager button:disabled {opacity:.4}
+@media(max-width:680px){.family-shelf {grid-template-columns:1fr}.family-filters {grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}

@@ -1,3 +1,5 @@
+import type { ResearchProfile } from "../../lib/research-profile";
+import { ResearchSearch } from "./research-search";
 import Link from "next/link";
 import {
   average,
@@ -8,7 +10,7 @@ import {
   roleUrl,
   topics,
   type Profile,
-  type Step,
+  sharedSteps,
 } from "../../lib/intelligence/model";
 export type Params = Record<string, string | undefined>;
 export function insightLink(view: string, params: Params = {}) {
@@ -30,7 +32,7 @@ function uniqueRoles(
     })
     .slice(0, limit);
 }
-export function Planner({ roles, params, sample }: Props) {
+export function Planner({ roles, params, sample, preview, signIn, context }: Props & {preview: boolean; signIn: string; context?: ResearchProfile}) {
   const brief = (params.q || "").trim().slice(0, 300);
   const words =
     brief
@@ -65,16 +67,17 @@ export function Planner({ roles, params, sample }: Props) {
       }))
       .sort((a, b) => b.n - a.n)
       .find((m) => m.n)?.t;
+  const relevance = (role: Profile) => context ? Number(role.department.toLowerCase() === context.department.toLowerCase()) * 2 + Number(role.title.toLowerCase() === context.role.toLowerCase() || role.family.toLowerCase() === context.role.toLowerCase()) : 0;
   const matches = brief
     ? uniqueRoles(
         matchWorkflows(roles, [
           ...new Set([...words, ...(topic?.terms || [])]),
-        ]),
-        5,
+        ]).sort((a,b)=>b.rank-a.rank || relevance(b.role)-relevance(a.role)),
+        preview ? 1 : 5,
       )
     : [];
   const editor = <>
-      <form className="brief">
+      <ResearchSearch className="brief" button="Build plan" pendingLabel="Matching workflows">
         <label htmlFor="brief">What problem are you trying to solve?</label>
         <input
           id="brief"
@@ -93,8 +96,7 @@ export function Planner({ roles, params, sample }: Props) {
           placeholder="For example, cut decision time by one day"
         />
         {sample && <input type="hidden" name="sample" value="1" />}
-        <button>Build plan</button>
-      </form>
+      </ResearchSearch>
       <div className="topic-links">
         {topics.map((t) => (
           <Link
@@ -112,6 +114,7 @@ export function Planner({ roles, params, sample }: Props) {
     </>;
   return (<>
       {brief ? <details className="plan-brief"><summary>Edit brief · {brief}</summary>{editor}</details> : editor}
+      <details className="planner-method"><summary>How matching works</summary><p>Your brief is matched against catalogue text. Each term earns five points for a workflow title match, four for a role title, two for a department and one for an atomic step title. Known topics add related terms. The planner returns the highest-ranked workflow from up to five role families. The target outcome sets the success measure.</p></details>
       {brief && (
         <section>
           <h2>
@@ -132,17 +135,23 @@ export function Planner({ roles, params, sample }: Props) {
                 {topic?.check ||
                   "Confirm release authority and review exceptions with the workflow owner."}
               </p>
+              {preview && <p><Link href={signIn}>Sign in to see more matching workflows, step metrics and adoption modelling.</Link></p>}
               {matches.map((m,index) => {
+                const candidates = m.steps.filter(step => eligible(step)).length;
+                const protectedCount = m.steps.filter(protectedStep).length;
                 const profile = <>
                   <small>
                     {m.role.department} · {m.role.title}
                   </small>
                   <h3>{m.flow}</h3>
-                  <p>
-                    {m.steps.filter((s) => eligible(s)).length} of{" "}
-                    {m.steps.length} steps meet the assistance threshold ·{" "}
-                    {m.steps.filter(protectedStep).length} protected
-                  </p>
+                  {!preview && <>
+                  <dl className="planner-metrics">
+                    <div><dt>Atomic steps</dt><dd>{m.steps.length}</dd></div>
+                    <div><dt>Assistance candidates</dt><dd>{candidates}</dd></div>
+                    <div><dt>Protected steps</dt><dd>{protectedCount}</dd></div>
+                  </dl>
+                  <meter className="planner-meter" aria-label="Share of steps meeting the assistance threshold"
+                    value={candidates} max={m.steps.length}/>
                   <p>
                     {m.steps.find((s) => eligible(s))?.title ||
                       "Review this workflow with its owner before selecting a pilot."}
@@ -156,7 +165,7 @@ export function Planner({ roles, params, sample }: Props) {
                     })}
                   >
                     Model this workflow →
-                  </Link>
+                  </Link></>}
                 </>;
                 return index === 0 ? <article key={m.role.id} className="result lead-match"><h4>Closest workflow match</h4>{profile}</article> :
                   <details className="alternate-match" key={m.role.id}><summary>{m.flow}<strong>{m.role.title}</strong></summary>{profile}</details>;
@@ -171,6 +180,22 @@ export function Planner({ roles, params, sample }: Props) {
   );
 }
 export function Patterns({ roles, params, sample }: Props) {
+  if (params.same && ["High-level task","Subtask","Atomic task"].includes(params.level || "")) {
+    const normalise = (text: string) => text.trim().replace(/\s+/g," ").toLowerCase();
+    const label = normalise(params.same);
+    const matches = roles.filter(role => role.id !== params.exclude).flatMap(role => {
+      const flows = new Map(role.steps.filter(step=>normalise(params.level === "High-level task" ? step.flow : params.level === "Subtask" ? step.sub : step.title) === label)
+        .map(step=>[step.flowId,step.flow]));
+      return flows.size ? [{role,flows:[...flows.values()]}] : [];
+    });
+    const page = Math.max(1,Math.min(Math.ceil(matches.length/12),parseInt(params.page || "1",10)||1));
+    return <section><h2>Other roles doing this work</h2><p>{params.same}</p>
+      <p>{matches.length ? matches.length+" matching role profiles by catalogue title" : "No other role profiles record this title."}</p>
+      <ul>{matches.slice((page-1)*12,page*12).map(({role,flows})=><li key={role.id}><Link href={roleUrl(role,sample)}>{role.title}</Link> · {role.department}<br/><small>{flows.join(" · ")}</small></li>)}</ul>
+      {page>1 && <Link href={insightLink("reuse",{...params,page:String(page-1)})}>Previous page</Link>}{" "}
+      {page*12<matches.length && <Link href={insightLink("reuse",{...params,page:String(page+1)})}>Next page</Link>}
+    </section>;
+  }
   const selected = roles.find((r) => r.id === params.role);
   const base = { sample: sample ? "1" : undefined, role: selected?.id };
   const outcomes = params.mode === "outcomes",
@@ -181,27 +206,16 @@ export function Patterns({ roles, params, sample }: Props) {
       (!params.department || r.department === params.department) &&
       (!outcomes || params.match !== "1" || !selected || r.id === selected.id),
   );
-  const groups = new Map<string, { role: Profile; step: Step }[]>();
-  if (!outcomes)
-    for (const role of scope)
-      for (const step of role.steps) {
-        const title = step.title.trim().replace(/\s+/g, " ").toLowerCase();
-        if (q && !title.includes(q)) continue;
-        if (!groups.has(title)) groups.set(title, []);
-        groups.get(title)!.push({ role, step });
-      }
-  const repeated = [...groups.values()]
-    .map((rows) => ({
-      rows,
-      reach: new Set(rows.map((r) => r.role.family)).size,
-    }))
-    .filter((g) => g.reach > 1)
-    .sort(
-      (a, b) =>
-        b.reach - a.reach ||
-        b.rows.length - a.rows.length ||
-        a.rows[0].step.title.localeCompare(b.rows[0].step.title),
-    );
+  const order = params.order;
+  const repeated = outcomes ? [] : sharedSteps(scope, q);
+  if (order === "minimum" || order === "spread") {
+    const ranked = repeated.map(group => {
+      const scores = group.rows.flatMap(({step}) => step.score === null ? [] : [step.score]);
+      const minimum = scores.length ? Math.min(...scores) : -1;
+      return {group, rank: order === "minimum" ? minimum : scores.length > 1 ? Math.max(...scores)-minimum : -1};
+    });
+    repeated.splice(0,repeated.length,...ranked.sort((a,b)=>b.rank-a.rank).map(item=>item.group));
+  }
   const page = Math.min(
     Math.max(1, parseInt(params.page || "1", 10) || 1),
     Math.max(1, Math.ceil(repeated.length / 12)),
@@ -224,7 +238,7 @@ export function Patterns({ roles, params, sample }: Props) {
           Banking outcomes
         </Link>
       </nav>
-      <form className="filters">
+      <ResearchSearch className="filters" button="Apply filters" pendingLabel="Searching the catalogue">
         {selected && <input type="hidden" name="role" value={selected.id} />}
         {outcomes && selected && (
           <label>
@@ -250,8 +264,10 @@ export function Patterns({ roles, params, sample }: Props) {
             ))}
           </select>
         </label>
-        <button>Apply filters</button>
-      </form>
+        {!outcomes && <label>Sort by<select name="order" defaultValue={order || ""}>
+          <option value="">Most role families</option><option value="minimum">Highest minimum AI score</option><option value="spread">Widest AI score range</option>
+        </select></label>}
+      </ResearchSearch>
       {outcomes ? (
         <>
           <p>
@@ -328,6 +344,12 @@ export function Patterns({ roles, params, sample }: Props) {
                     : "Unscored"}{" "}
                   · Mean {pct(average(rows.map((x) => x.step)))}
                 </p>
+                {scored.length > 0 && <div className="pattern-scale" aria-hidden="true">
+                  <span>0%</span><i><b style={{
+                    left: Math.min(...scored)+"%",
+                    width: (Math.max(...scored)-Math.min(...scored))+"%",
+                  }}/></i><span>100%</span>
+                </div>}
                 <ul>
                   {rows.slice((current-1)*8,current*8).map(({ role, step }) => (
                     <li key={role.id + step.id}>

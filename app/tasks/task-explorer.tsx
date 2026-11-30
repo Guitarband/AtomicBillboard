@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import type { Task } from "./data";
-import { findTaskPath, layoutTasks } from "./graph-layout";
+import { findTaskPath } from "./graph-layout";
 import { SaveButton } from "../shortlist/controls";
 import { selectionHref } from "../../lib/catalogue/selection";
+import { branchLayout } from "./branch-layout";
 import "./map.css";
 
 const levelNames = { "High-level task": "Task", Subtask: "Subtask", "Atomic task": "Atomic step" };
@@ -29,18 +31,6 @@ function subscribeToWidth(onChange: () => void) {
   return () => media.removeEventListener("change", onChange);
 }
 
-function splitTitle(title: string, radius: number) {
-  const limit = Math.floor(radius / 4);
-  const lines: string[] = [];
-  for (const word of title.split(/\s+/)) {
-    const last = lines.length - 1;
-    if (last >= 0 && `${lines[last]} ${word}`.length <= limit) lines[last] += ` ${word}`;
-    else lines.push(word.length > limit ? word.slice(0, limit - 1) + "…" : word);
-  }
-  if (lines.length > 3) lines[2] = lines[2].slice(0, limit - 1) + "…";
-  return lines.slice(0, 3);
-}
-
 type ExplorerProps = { tasks: Task[]; roleHref: string; initialNode?: string };
 export function TaskExplorer({ tasks, roleHref, initialNode }: ExplorerProps) {
   if (!tasks.length) return <p className="catalogue-message">{initialNode ? "This selection is no longer available. " : ""}This role has no tasks yet.</p>;
@@ -62,7 +52,7 @@ function TaskWorkspace({ tasks, roleHref, initialNode }: ExplorerProps) {
   const [expanded, setExpanded] = useState(() => new Set<string>());
   const [selectedId, setSelectedId] = useState<string | null>(tasks[0].id);
   const compact = useSyncExternalStore(subscribeToWidth, () => window.matchMedia(compactScreen).matches, () => false);
-  const [mode, setMode] = useState<"map" | "list">("list");
+  const [mode, setMode] = useState<"map" | "list">("map");
   const [zoom, setZoom] = useState(1);
   const [mobileDetail, setMobileDetail] = useState(false);
   const [positions, setPositions] = useState<Record<string, { x: number; y: number }>>({});
@@ -72,17 +62,19 @@ function TaskWorkspace({ tasks, roleHref, initialNode }: ExplorerProps) {
   const focusDetails = useRef(false);
   const drag = useRef<{ id: string; x: number; y: number; offsetX: number; offsetY: number; moved: boolean } | null>(null);
   const skipClick = useRef(false);
-  const graph = useMemo(() => mode === "map" ? layoutTasks(tasks, expanded) : [], [tasks, expanded, mode]);
+  const path = useMemo(() => selectedId === null ? [] : findTaskPath(tasks, selectedId), [tasks, selectedId]);
+  const root = path[0] ?? tasks[0];
+  const graph = useMemo(() => mode === "map" ? branchLayout(root, expanded) : [], [root, expanded, mode]);
   const frame = useMemo(() => {
     if (!graph.length) return { x: 480, y: 325, width: 960, height: 650 };
     const left = Math.min(...graph.map(node => node.x - node.radius));
     const right = Math.max(...graph.map(node => node.x + node.radius));
-    const top = Math.min(...graph.map(node => node.y - node.radius));
-    const bottom = Math.max(...graph.map(node => node.y + node.radius));
-    return { x: (left + right) / 2, y: (top + bottom) / 2, width: Math.max(460, right - left + 54), height: Math.max(300, bottom - top + 54) };
+    const top = Math.min(...graph.map(node => node.y - 43));
+    const bottom = Math.max(...graph.map(node => node.y + 43));
+    return { x: (left + right) / 2, y: (top + bottom) / 2, width: right - left + 54, height: Math.max(240, bottom - top + 54) };
   }, [graph]);
-  const width = frame.width / zoom, height = frame.height / zoom;
-  const path = useMemo(() => selectedId === null ? [] : findTaskPath(tasks, selectedId), [tasks, selectedId]);
+  const width = frame.width, height = frame.height;
+
   const selected = path.at(-1);
   const parent = path[path.length - 2];
   useEffect(() => {
@@ -101,7 +93,7 @@ function TaskWorkspace({ tasks, roleHref, initialNode }: ExplorerProps) {
       const trail = node ? findTaskPath(tasks, node) : [];
       setMissing(!!node && !trail.length);
       setSelectedId(trail.at(-1)?.id ?? tasks[0].id);
-      setExpanded(new Set(trail.map(item => item.id)));
+      setExpanded(new Set(trail.length ? trail.map(item => item.id) : [tasks[0].id]));
       setMobileDetail(!!trail.length && window.matchMedia(compactScreen).matches);
       if (trail.length) pendingFocus = requestAnimationFrame(() => details.current?.querySelector("h2")?.focus());
     }
@@ -160,7 +152,7 @@ function TaskWorkspace({ tasks, roleHref, initialNode }: ExplorerProps) {
   }
 
   function reset() {
-    setExpanded(new Set());
+    setExpanded(new Set([tasks[0].id]));
     select(null);
     setPositions({});
     setZoom(1);
@@ -185,7 +177,7 @@ function TaskWorkspace({ tasks, roleHref, initialNode }: ExplorerProps) {
     if (!point) return;
     setPositions(previous => ({ ...previous, [id]: {
       x: Math.max(frame.x - width / 2 + radius, Math.min(frame.x + width / 2 - radius, point.x + current.offsetX)),
-      y: Math.max(frame.y - height / 2 + radius, Math.min(frame.y + height / 2 - radius, point.y + current.offsetY)),
+      y: Math.max(frame.y - height / 2 + 42, Math.min(frame.y + height / 2 - 42, point.y + current.offsetY)),
     } }));
   }
 
@@ -208,19 +200,23 @@ function TaskWorkspace({ tasks, roleHref, initialNode }: ExplorerProps) {
       {mode === "list" ? <div className="accessible-list">
         <TaskList items={tasks} expanded={expanded} selectedId={selectedId} onSelect={chooseFromOutline} onToggle={toggle} />
       </div> : <>
-        <div className="map-canvas">
-          <svg ref={svg} viewBox={`${frame.x - width / 2} ${frame.y - height / 2} ${width} ${height}`} role="group" aria-label="Interactive task map">
+        <label className="branch-picker">Task branch<select value={root.id} onChange={event => {
+          const task = tasks.find(item=>item.id === event.target.value)!;
+          select(task.id); setExpanded(new Set([task.id])); setPositions({});setZoom(1);
+        }}>{tasks.map((task,index)=><option key={task.id} value={task.id}>{index+1}. {task.title}</option>)}</select></label>
+        <div className="map-canvas" key={root.id}>
+          <svg ref={svg} style={{width:width*zoom,height:height*zoom}} viewBox={`${frame.x - width / 2} ${frame.y - height / 2} ${width} ${height}`} role="group" aria-label="Interactive task map">
             <g aria-hidden="true">{graph.map(node => {
               const parent = node.parentId && coords.get(node.parentId);
               const child = coords.get(node.task.id)!;
-              return parent && <line key={node.task.id} x1={parent.x} y1={parent.y} x2={child.x} y2={child.y}
+              return parent && <path key={node.task.id} pathLength="1" fill="none" d={`M${parent.x+101} ${parent.y} C${(parent.x+child.x)/2} ${parent.y} ${(parent.x+child.x)/2} ${child.y} ${child.x-101} ${child.y}`}
                 className={`task-connection${path.some(step => step.id === node.task.id) ? " on-path" : ""}`} />;
             })}</g>
             {graph.map(({ task, depth, radius }) => {
               const position = coords.get(task.id)!;
               const count = task.children?.length ?? 0;
               const active = task.id === selectedId;
-              const lines = splitTitle(task.title, radius);
+
               return <g key={task.id} className={`task-node task-depth-${depth}${active ? " is-selected" : ""}`} transform={`translate(${position.x} ${position.y})`}
                 role="button" tabIndex={0} aria-label={`${task.title}, ${levelNames[task.level]}`} aria-controls="task-details"
                 aria-expanded={count ? expanded.has(task.id) : undefined} aria-pressed={active}
@@ -246,19 +242,11 @@ function TaskWorkspace({ tasks, roleHref, initialNode }: ExplorerProps) {
                 onPointerCancel={() => { drag.current = null; }}>
                 <title>{task.title}</title>
                 <g className="node-face">
-                  {depth === 0 ? <>
-                    <rect className="node-ring" x={-radius * 1.06 - 5} y={-radius * .72 - 5} width={radius * 2.12 + 10} height={radius * 1.44 + 10} rx="15" />
-                    <rect className="node-shape" x={-radius * 1.06} y={-radius * .72} width={radius * 2.12} height={radius * 1.44} rx="10" />
-                  </> : <>
-                    <circle className="node-ring" r={radius + 5} />
-                    <circle className="node-shape" r={radius} />
-                  </>}
-                  <text textAnchor="middle" className="node-name" y={5 - (lines.length - 1) * 8}>
-                    {lines.map((line, i) => <tspan key={i} x="0" dy={i ? 16 : 0}>{line}</tspan>)}
-                  </text>
-                  {count > 0 && <g transform={`translate(0 ${depth === 0 ? radius * .72 : radius})`} className="node-toggle" aria-hidden="true">
-                    <circle r="10" /><path d={expanded.has(task.id) ? "M-4 0h8" : "M-4 0h8M0 -4v8"} />
-                  </g>}
+                  <rect className="node-ring" x="-105" y="-45" width="210" height="90" rx="8"/>
+                  <rect className="node-shape" x="-101" y="-41" width="202" height="82" rx="5"/>
+                  <foreignObject x="-92" y="-36" width="185" height="72"><div className="branch-label">
+                    <small>{levelNames[task.level]}{count ? " · "+count+(expanded.has(task.id)?" −":" +") : ""}</small>
+                    <strong>{task.title}</strong></div></foreignObject>
                 </g>
               </g>;
             })}
@@ -275,13 +263,14 @@ function TaskWorkspace({ tasks, roleHref, initialNode }: ExplorerProps) {
     <aside ref={details} id="task-details" className="task-details" tabIndex={-1} aria-label="Selected task details">
       {selected ? <>
       <button type="button" className="detail-back" onClick={returnToTasks}><span aria-hidden="true">‹ </span>Back to {mode === "list" ? "outline" : "map"}</button>
-      <div className="detail-level"><span>{levelNames[selected.level]}</span><span className="source-reference" title="Source ID">{selected.sourceId}</span></div>
+      <div className="detail-level"><span>{levelNames[selected.level]}</span></div>
       <h2 tabIndex={-1} aria-live="polite">{selected.title}</h2>
       {selected.atomic && <StepTools key={selected.id} href={selectionHref(roleHref, selected.id)}/>}
       <div className="detail-content" key={selected.id}>
       {parent && <button className="parent-task" type="button" onClick={() => showDetails(parent)} aria-label={`Back to ${parent.title}`}>
         <span aria-hidden="true">↰</span> {parent.title}
       </button>}
+      {selected.children && <BranchEvidence task={selected}/>}
       {selected.children && <div className="detail-section">
         <h3>{selected.level === "High-level task" ? "Subtasks" : "Atomic steps"} <span>{selected.children.length}</span></h3>
         {selected.children.length ? <ol className="work-sequence" aria-label={selected.level === "Subtask" ? "Atomic steps" : "Subtasks"}>{selected.children.map((child, index) =>
@@ -291,6 +280,10 @@ function TaskWorkspace({ tasks, roleHref, initialNode }: ExplorerProps) {
           </button></li>
         )}</ol> : <p>No steps recorded.</p>}
       </div>}
+      {selected && <Link className="related-work-link" href={"/insights/reuse?"+new URLSearchParams({
+        same: selected.title, level: selected.level, exclude: new URLSearchParams(roleHref.split("?")[1]).get("role") || "",
+        ...(new URLSearchParams(roleHref.split("?")[1]).has("sample") ? {sample:"1"} : {}),
+      })}>Find other roles doing this work →</Link>}
       {selected.atomic && <AtomicDetails task={selected.atomic} />}
       </div>
       </> : <div className="task-prompt">
@@ -310,6 +303,16 @@ function StepTools({ href }: { href: string }) {
     {status === "copied" && <span role="status">Link copied</span>}
     {status === "manual" && <input aria-label="Step link to copy" readOnly value={new URL(href, location.origin).href} onFocus={e=>e.target.select()}/>}
   </div>;
+}
+
+function BranchEvidence({ task }: {task: Task}) {
+  const leaves = (task.children ?? []).flatMap(child=>child.atomic ? [child] : child.children ?? []);
+  const results = [...new Set(leaves.map(leaf=>leaf.atomic?.workResult).filter(Boolean))];
+  const controls = leaves.filter(leaf=>leaf.atomic?.controlQuality?.trim()).length;
+  const evidence = leaves.filter(leaf=>leaf.atomic?.evidence?.trim()).length;
+  if (!leaves.length) return null;
+  return <div className="branch-evidence"><h3>Step coverage</h3><p>{leaves.length} atomic steps · {evidence} with evidence · {controls} with quality checks</p>
+    {results.length>0 && <details><summary>Recorded work results ({results.length})</summary><ul>{results.map(text=><li key={text}>{text}</li>)}</ul></details>}</div>;
 }
 
 function AtomicDetails({ task }: { task: NonNullable<Task["atomic"]> }) {

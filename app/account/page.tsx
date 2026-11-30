@@ -1,2 +1,51 @@
-"use client"; import {useState} from "react"; import {authClient} from "../../lib/auth-client";
-export default function Account(){const [signup,setSignup]=useState(false),[message,setMessage]=useState(""); const {data:session}=authClient.useSession(); async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setMessage("");const f=new FormData(e.currentTarget);const email=String(f.get("email")),password=String(f.get("password"));const result=signup?await authClient.signUp.email({email,password,name:String(f.get("name")),callbackURL:"/account"}):await authClient.signIn.email({email,password});if(result.error){setMessage(result.error.message||"Unable to continue.");return;}if(signup)setMessage("Check your work email for a verification link before signing in.");else {await fetch("/api/attribution",{method:"POST"});window.location.href="/workspace";}}return <main className="narrow"><h1>{session?"Your account":signup?"Create an account":"Sign in"}</h1>{session?<><p>Signed in as {session.user.email}</p><button onClick={async()=>{await authClient.signOut();window.location.href="/"}}>Sign out</button></>:<><p>Access is limited to approved work email domains. Contact the platform team if your organisation has not been approved.</p><form onSubmit={submit}>{signup&&<label>Name<input name="name" required autoComplete="name"/></label>}<label>Work email<input name="email" type="email" required autoComplete="email"/></label><label>Password<input name="password" type="password" minLength={12} required autoComplete={signup?"new-password":"current-password"}/></label><button>{signup?"Create account":"Sign in"}</button></form><p><a href="/forgot-password">Forgot password?</a></p><p><button className="link" onClick={()=>{setSignup(!signup);setMessage("")}}>{signup?"Already have an account? Sign in":"Need an account? Register"}</button></p></>}{message&&<p role="status">{message}</p>}</main>}
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { authClient } from "../../lib/auth-client";
+
+export default function Account() {
+  const {data:session,isPending} = authClient.useSession();
+  const [email,setEmail] = useState("");
+  const [sent,setSent] = useState(false);
+  const [busy,setBusy] = useState(false);
+  const [message,setMessage] = useState("");
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const otp = String(new FormData(event.currentTarget).get("otp") || "").trim().toUpperCase();
+    const address = email.trim().toLowerCase();
+    setBusy(true);
+    setMessage("");
+    try {
+      if (!sent) {
+        const result = await authClient.emailOtp.sendVerificationOtp({email:address,type:"sign-in"});
+        if (result.error) {setMessage(result.error.status===400 ? "Use an approved work email address." : "Could not send a code. Try again shortly.");return;}
+        setEmail(address);
+        setSent(true);
+      } else {
+        const result = await authClient.signIn.emailOtp({email:address,otp});
+        if (result.error) {setMessage("This code could not be verified. Check it or request a new one.");return;}
+        const next = new URLSearchParams(location.search).get("next") || "/dashboard";
+        location.assign("/onboarding?"+new URLSearchParams({next}));
+      }
+    } catch {setMessage("Something went wrong. Try again shortly.");}
+    finally {setBusy(false);}
+  }
+  return <main className="auth-page">
+    <aside><h2>Billboard</h2><p>Research workflows, compare AI opportunities and model adoption in your organisation.</p></aside>
+    <section><h1>{session ? "Your account" : sent ? "Enter your code" : "Sign in or create an account"}</h1>
+      {isPending ? <p role="status">Checking your session…</p> : session ? <>
+        <p>{session.user.email}</p>
+        <a href="/onboarding?edit=1">Edit research profile</a>
+        <p><button onClick={async()=>{await authClient.signOut();location.assign("/")}}>Sign out</button></p>
+      </> : <form onSubmit={submit}>
+        {sent ? <><p>We sent an eight-character code to <strong>{email}</strong>.</p>
+          <label>Verification code<input name="otp" autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} pattern="[A-Za-z0-9]{8}" maxLength={8} autoFocus required/></label></>
+        : <><p>Use an approved work email to receive a one-time code.</p>
+          <label>Work email<input type="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} required/></label></>}
+        <button disabled={busy}>{busy ? "Please wait…" : sent ? "Verify and continue" : "Email me a code"}</button>
+        {sent && <button type="button" className="link" disabled={busy} onClick={()=>{setSent(false);setMessage("")}}>Change email or request a new code</button>}
+      </form>}
+      {message && <p role="alert">{message}</p>}
+    </section>
+  </main>;
+}

@@ -1,9 +1,17 @@
+import { researchProfile, researchSession } from "../../../lib/research-profile";
+import { auth } from "../../../lib/auth";
+import { headers } from "next/headers";
+import { canonicalRef } from "../../../lib/catalogue/bookmark";
+import { redirect } from "next/navigation";
+import { Cockpit } from "../cockpit";
+import { summariseDepartments } from "../../../lib/intelligence/portfolio";
 import { ToolDirectory } from "../tool-directory";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { catalogue } from "../../../lib/intelligence/catalogue";
 import { average, roleUrl, toolsIndex } from "../../../lib/intelligence/model";
 import { RolePicker } from "../role-picker";
+import { Workload } from "../workload";
 import { RoleTools } from "../role-tools";
 import { Planner, Patterns, insightLink, type Params } from "../discovery";
 import "../intelligence.css";
@@ -21,6 +29,17 @@ export default async function Research({
   const query: Params = {};
   for (const [k, v] of Object.entries(await searchParams))
     if (typeof v === "string") query[k] = v;
+  const legacyKeys = ["role","flow"].filter(k=>query[k] && query[k] !== canonicalRef(query[k]!));
+  if (legacyKeys.length) {
+    for (const key of legacyKeys) query[key] = canonicalRef(query[key]!);
+    redirect(insightLink(view,query));
+  }
+  const restricted = ["impact", "pay", "workload"].includes(view);
+  const verified = (restricted || view === "planner") && !!(await auth.api.getSession({headers: await headers()}))?.user.emailVerified;
+  const signIn = "/account?" + new URLSearchParams({next: insightLink(view, query)});
+  if (restricted && !verified) return <main className="intel"><h1>{tool[1]}</h1>
+    <p>{tool[2]}</p><Link className="button" href={signIn}>Sign in to use this tool</Link>
+    <p><Link href="/dashboard">Research dashboard</Link></p></main>;
   let data;
   try {
     data = await catalogue(query.sample === "1");
@@ -35,8 +54,10 @@ export default async function Research({
       </main>
     );
   }
+  const session = verified ? await researchSession() : null;
+  const context = view === "planner" && session ? await researchProfile(session.user.id) : undefined;
   const { roles, sample } = data,
-    roleView = ["scores", "impact", "pay"].includes(view);
+    roleView = ["scores", "impact", "pay", "workload"].includes(view);
   const chosen = query.role
     ? roles.find((r) => r.id === query.role)
     : (roles.find(
@@ -67,6 +88,7 @@ export default async function Research({
         <p>{tool[2]}</p>
         {sample && <small>Sample collection</small>}
       </header>
+      {view === "cockpit" && <Cockpit departments={summariseDepartments(roles)} sample={sample}/>}
       {roleView &&
         (chosen && selected ? (
           <>
@@ -80,7 +102,7 @@ export default async function Research({
             <Link className="return-role" href={roleUrl(chosen, sample)}>
               Open role map & outline ↗
             </Link>
-            <RoleTools
+            {view === "workload" ? <Workload role={chosen} sample={sample}/> : <RoleTools
               key={chosen.id + view + (query.flow || "")}
               role={chosen}
               view={view}
@@ -89,7 +111,7 @@ export default async function Research({
                   ? query.flow
                   : undefined
               }
-            />
+            />}
           </>
         ) : (
           <p>
@@ -100,7 +122,7 @@ export default async function Research({
           </p>
         ))}
       {view === "planner" && (
-        <Planner roles={roles} params={query} sample={sample} />
+        <Planner roles={roles} params={query} sample={sample} preview={!verified} signIn={signIn} context={context} />
       )}
       {view === "reuse" && (
         <Patterns roles={roles} params={query} sample={sample} />

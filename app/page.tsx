@@ -1,6 +1,8 @@
+import { bookmark, canonicalRef } from "../lib/catalogue/bookmark";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Dashboard } from "./insights/dashboard";
+import { Landing } from "./landing";
 import { browseCatalogue, catalogueHref, type Trail } from "../lib/catalogue/browse";
 import { roleTaskTree } from "./tasks/data";
 import { CatalogueChoices, StepFrame } from "./tasks/catalogue-choices";
@@ -35,13 +37,17 @@ function SelectionTrail({ trail, sample }: { trail: Trail; sample: boolean }) {
 
 export default async function Home({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
-  if (!params.sector && !params.domain && !params.role && !params.sample && !params.explore) return <Dashboard />;
+  if (!params.sector && !params.domain && !params.role && !params.sample && !params.explore) return <Landing />;
   const { sector, domain, role: roleId } = params;
   const sampleRequested = params.sample === "1";
   if (Array.isArray(sector) || Array.isArray(domain) || Array.isArray(roleId) || (domain && !sector) || (roleId && !domain)) {
     return <SelectionMessage sample={sampleRequested} />;
   }
   const trail = { sector, domain, role: roleId };
+  const node = typeof params.node === "string" ? params.node : undefined;
+  if (roleId && (canonicalRef(roleId) !== roleId || (node && canonicalRef(node) !== node))) {
+    redirect(catalogueHref(trail, sampleRequested) + (node ? "&node="+canonicalRef(node) : ""));
+  }
   const { view, sample, offline } = await browseCatalogue(trail, sampleRequested);
   if (view.kind === "missing") return <SelectionMessage sample={sample} />;
   if (view.kind === "unavailable") return <main className="catalogue-page catalogue-message">
@@ -81,12 +87,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
           <details className="profile-context"><summary>Profile details</summary>{role.gradeDescription && <p>{role.gradeDescription}</p>}<dl className="role-facts">
             {role.roleFamily && <div><dt>Role family</dt><dd>{role.roleFamily}</dd></div>}
             {role.jobGrade && <div><dt>Grade</dt><dd>{role.jobGrade}</dd></div>}
-            <div><dt>Role ID</dt><dd>{role.rolePackageId}</dd></div>
           </dl></details>
         </div>
-        <nav className="role-tools" aria-label="Role research tools">{[["scores","Role scoring"],["impact","Model adoption"],["pay","Compare salaries"]].map(([id,label])=>
-          <Link key={id} href={"/insights/"+id+"?"+new URLSearchParams({role:role.rolePackageId,...(sample?{sample:"1"}:{})})}>{label} ↗</Link>)}<SaveButton href={signature} kind="role"/></nav>
-        <TaskExplorer key={role.rolePackageId} initialNode={typeof params.node === "string" ? params.node : undefined} roleHref={signature} tasks={roleTaskTree(role)} />
+        <nav className="role-tools" aria-label="Role research tools">{[["workload","Compare workload"],["scores","Role scoring"],["impact","Model adoption"],["pay","Compare salaries"]].map(([id,label])=>
+          <Link key={id} href={"/insights/"+id+"?"+new URLSearchParams({role:roleId!,...(sample?{sample:"1"}:{})})}>{label} ↗</Link>)}<SaveButton href={signature} kind="role"/></nav>
+        <TaskExplorer key={signature} initialNode={typeof params.node === "string" ? params.node : undefined} roleHref={signature} tasks={roleTaskTree(role, bookmark)} />
       </>}
     </StepFrame>
   </main>;

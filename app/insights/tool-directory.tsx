@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 
 type Destination = { id: string; label: string; href: string };
 const paths: Record<string, string> = {
+  cockpit: "M3 18a9 9 0 1 1 18 0 M12 15l5-6 M6 18h12",
   dashboard: "M3 3h8v8H3z M14 3h7v5h-7z M3 14h8v7H3z M14 11h7v10h-7z",
+  workload: "M4 4h16v16H4z M4 9h16 M4 14h16 M10 9v11",
   scores: "M4 20V5 M4 20h17 M8 17v-5 M13 17V7 M18 17V4",
   impact: "M3 16l5-6 5 3 7-9 M15 4h5v5 M3 20h18",
   planner: "M6 5h13v16H6z M9 3h7v4H9z M9 11h7 M9 15h5",
@@ -30,7 +32,7 @@ export function ToolDirectory({ links, current }: { links: Destination[]; curren
     try { localStorage.setItem(preference, compact ? "0" : "1"); } catch { /* The control still works for this visit. */ }
   };
   const navigation = <nav aria-label="Research tools" className="tool-links">
-    <Link href="/" title="Research dashboard"><Icon name="dashboard"/><span>Research dashboard</span></Link>
+    <Link href="/dashboard" title="Research dashboard"><Icon name="dashboard"/><span>Research dashboard</span></Link>
     {links.map(({ id, href, label }) => <Link key={id} href={href} prefetch={false} title={label}
       aria-current={current === id ? "page" : undefined}><Icon name={id}/><span>{label}</span></Link>)}
   </nav>;

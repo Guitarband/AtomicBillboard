@@ -1,4 +1,5 @@
 import "server-only";
+import { bookmark } from "../catalogue/bookmark";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { db } from "../db";
@@ -37,7 +38,7 @@ type InputRole = Pick<
 };
 function profile(r: InputRole): Profile {
   return {
-    id: r.rolePackageId,
+    id: bookmark(r.rolePackageId),
     title: r.levelledTitle,
     family: r.roleFamily || r.levelledTitle,
     area: r.businessArea,
@@ -46,10 +47,10 @@ function profile(r: InputRole): Profile {
     steps: r.tasks.flatMap((t) =>
       t.subtasks.flatMap((sub) =>
         sub.atomicTasks.map((a) => ({
-          id: JSON.stringify([t.taskId, sub.subtaskId, a.atomicId]),
+          id: bookmark(JSON.stringify([t.taskId, sub.subtaskId, a.atomicId])),
           title: a.title,
           flow: t.title,
-          flowId: t.taskId,
+          flowId: bookmark(t.taskId),
           sub: sub.title,
           human: a.humanInvolvement || "",
           score: numericScore(a.automationPropensity),

@@ -1,7 +1,8 @@
 "use server";
 
+import { bookmark, canonicalRef } from "../../lib/catalogue/bookmark";
 import { z } from "zod";
-import { browseCatalogue } from "../../lib/catalogue/browse";
+import { browseCatalogue, catalogueHref } from "../../lib/catalogue/browse";
 import { findTaskPath } from "../tasks/graph-layout";
 import { roleTaskTree } from "../tasks/data";
 
@@ -19,8 +20,9 @@ export async function resolveShortlist(hrefs: string[]) {
     const { view } = await result;
     if (view.kind !== "map") return null;
     const node = params.get("node");
-    if (!node) return { title: view.role.levelledTitle, context: [domain, view.role.jobGrade].filter(Boolean).join(" · ") };
-    const path = findTaskPath(roleTaskTree(view.role), node);
-    return path.at(-1)?.atomic ? { title: path.at(-1)!.title, context: [view.role.levelledTitle, ...path.slice(0,-1).map(t => t.title)].join(" / ") } : null;
+    const canonical = catalogueHref({sector,domain,role},sample);
+    if (!node) return { href: canonical, title: view.role.levelledTitle, context: [domain, view.role.jobGrade].filter(Boolean).join(" · ") };
+    const path = findTaskPath(roleTaskTree(view.role, bookmark), canonicalRef(node));
+    return path.at(-1)?.atomic ? { href: canonical+"&node="+canonicalRef(node), title: path.at(-1)!.title, context: [view.role.levelledTitle, ...path.slice(0,-1).map(t => t.title)].join(" / ") } : null;
   }));
 }

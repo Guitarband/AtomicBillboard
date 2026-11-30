@@ -16,7 +16,7 @@ export function TopicDesk() {
     </div>
     <div className="topic-preview" id="topic-preview" aria-live="polite">
       <div className="topic-illustration" aria-hidden="true"><IndustryArt name="Banking operations" active={false}/></div>
-      <dl><div><dt>Measure of success</dt><dd>{topic.kpi}</dd></div>
+      <dl key={topic.title}><div><dt>Measure of success</dt><dd>{topic.kpi}</dd></div>
         <div><dt>Review control</dt><dd>{topic.check}</dd></div></dl>
       <Link className="topic-open" href={"/insights/planner?q=" + encodeURIComponent(topic.title)}>Explore this workflow →</Link>
     </div>

@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import { cookies } from "next/headers";
+import { ResearchActivity } from "./research-activity";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Attribution } from "./attribution";
@@ -11,14 +14,18 @@ export const metadata: Metadata = {
   icons: { icon: "/atomic-mark.svg" },
 };
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({ children }: { children: React.ReactNode }) {
   return <html lang="en"><body>
     <Attribution />
+    <Suspense fallback={null}><ResearchActivity enabled={(await cookies()).get("tracking_opt_out")?.value !== "1"}/></Suspense>
     <SiteHeader />
-    {children}
+    <div className="site-content">{children}</div>
     <footer className="site-footer"><div className="site-footer-inner">
-      <Link className="footer-brand" href="/">Atomic Billboard</Link>
-      <Link href="/privacy">Privacy and tracking</Link>
+      <Link className="footer-brand" href="/" aria-label="Atomic Billboard home"><span className="site-mark" aria-hidden="true"/>Billboard</Link>
+      <nav className="footer-links" aria-label="Footer navigation">
+        <a href="https://planckpointresearch.com/">PlanckPoint Research</a>
+        <Link href="/privacy">Privacy and tracking</Link>
+      </nav>
     </div></footer>
   </body></html>;
 }

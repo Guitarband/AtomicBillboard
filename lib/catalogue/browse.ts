@@ -1,3 +1,4 @@
+import { bookmark, canonicalRef } from "./bookmark";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Prisma, type RolePackage } from "@prisma/client";
@@ -16,7 +17,7 @@ export function catalogueHref(trail: Trail = {}, sample = false) {
   const params = new URLSearchParams();
   if (trail.sector) params.set("sector", trail.sector);
   if (trail.domain) params.set("domain", trail.domain);
-  if (trail.role) params.set("role", trail.role);
+  if (trail.role) params.set("role", canonicalRef(trail.role));
   if (sample) params.set("sample", "1");
   return params.size ? `/?${params}` : "/?explore=1";
 }
@@ -27,8 +28,8 @@ function groupChoice(name: string, count: number, unit: string): Choice {
 
 function roleChoice(role: RolePackage): Choice {
   return {
-    value: role.rolePackageId, title: role.levelledTitle, description: role.gradeDescription, family: role.roleFamily, grade: role.jobGrade,
-    detail: [role.jobGrade, role.rolePackageId].filter(Boolean).join(" / "),
+    value: bookmark(role.rolePackageId), title: role.levelledTitle, description: role.gradeDescription, family: role.roleFamily, grade: role.jobGrade,
+    detail: role.jobGrade || "",
   };
 }
 
@@ -53,8 +54,10 @@ async function liveView({ sector, domain, role }: Trail): Promise<View> {
     const roles = await db.rolePackage.findMany({ where: scope, orderBy: [{ levelledTitle: "asc" }, { rolePackageId: "asc" }] });
     return roles.length ? { kind: "choices", choices: roles.map(roleChoice) } : { kind: "missing" };
   }
+  const packageId = role.startsWith("ref-") ? (await db.rolePackage.findMany({where: scope, select: {rolePackageId:true}})).find(r=>bookmark(r.rolePackageId) === role)?.rolePackageId : role;
+  if (!packageId) return {kind:"missing"};
   const selected = await db.rolePackage.findFirst({
-    where: { ...scope, rolePackageId: role },
+    where: { ...scope, rolePackageId: packageId },
     include: {
       tasks: { orderBy: [{ position: "asc" }, { taskId: "asc" }], include: {
         subtasks: { orderBy: [{ position: "asc" }, { subtaskId: "asc" }], include: {
@@ -89,7 +92,7 @@ async function sampleView({ sector, domain, role }: Trail): Promise<View> {
   if (!role) {
     return inDomain.length ? { kind: "choices", choices: inDomain.map(roleChoice).sort((a, b) => a.title.localeCompare(b.title)) } : { kind: "missing" };
   }
-  const selected = inDomain.find(item => item.rolePackageId === role);
+  const selected = inDomain.find(item => bookmark(item.rolePackageId) === canonicalRef(role));
   return selected ? { kind: "map", role: selected } : { kind: "missing" };
 }
 

@@ -385,3 +385,31 @@ body:has(.intel) {background:#f4f6f7}
   .intel .mobile-directory {display:block;border:0;padding:5px 0}
   .mobile-directory summary {padding:4px;font-size:14px}
 }
+
+.dashboard-highlights {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.dashboard-highlights section,.shortlist-preview {border:1px solid var(--report-rule);border-radius:5px;background:white;margin-top:14px;padding:15px 20px}
+.dashboard-highlights h2,.shortlist-preview h2 {margin:0;font-size:23px}
+.dashboard-highlights p {margin:5px 0 12px}
+.highlight-measures {display:flex;flex-wrap:wrap;gap:12px 28px;padding:10px 0;margin:0 0 12px;border-block:1px solid var(--report-rule)}
+.highlight-measures div {display:flex;flex-direction:column-reverse}
+.highlight-measures dd {margin:0;color:var(--report-blue);font-weight:600;font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums}
+.highlight-measures dt,.dashboard-highlights small,.shortlist-preview small {font-size:13px;color:var(--muted)}
+.dashboard-highlights section>small {float:right}
+.shortlist-preview ul {list-style:none;padding:0}
+.shortlist-preview li {padding-block:5px;border-top:1px solid var(--report-rule)}
+.shortlist-preview small {display:block}
+.planner-method {margin-block:12px}
+.intel .stats dd {font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+  .topic-preview dl,.result.lead-match,.highlight-measures {animation:measure-entry .24s ease-out}
+  @keyframes measure-entry {from{transform:translateY(3px);opacity:.78}to{transform:translateY(0);opacity:1}}
+}
+
+.planner-metrics {display:flex;flex-wrap:wrap;gap:10px 24px;margin:12px 0 5px}
+.planner-metrics div {display:flex;flex-direction:column-reverse}
+.planner-metrics dt {font-size:13px;color:var(--muted)}
+.planner-metrics dd {margin:0;font-size:24px;font-weight:600;color:var(--report-ink);font-variant-numeric:tabular-nums}
+.planner-meter {width:min(100%,28rem);height:12px}
+.pattern-scale {max-width:28rem;display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px}
+.pattern-scale i {position:relative;flex:1;height:7px;background:var(--report-wash);margin:0 3px}
+.pattern-scale b {position:absolute;top:0;height:100%;min-width:2px;background:var(--report-blue)}

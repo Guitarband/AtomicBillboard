@@ -5,9 +5,9 @@ import { Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 const sections = [
-  { href: "/", label: "Dashboard" },
+  { href: "/dashboard", label: "Dashboard" },
   { href: "/?explore=1", label: "Roles & departments" },
-  { href: "/cases", label: "Case studies" },
+
   { href: "/workspace", label: "Workspace" },
 ];
 
@@ -17,7 +17,7 @@ export function SiteHeader() {
   return <header className="site-header"><div className="site-header-inner">
     <Link className="site-brand" href="/" aria-label="Atomic Billboard home">
       <span aria-hidden="true" className="site-mark" />
-      Atomic Billboard
+      Billboard
     </Link>
     <nav className="site-nav" aria-label="Main navigation">
       <Suspense fallback={<SectionLinks pathname={pathname}/> }><CurrentSectionLinks/></Suspense>

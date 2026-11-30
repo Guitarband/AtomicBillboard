@@ -70,6 +70,8 @@ export const roleUrl = (p: Profile, sample = false) =>
     ...(sample ? { sample: "1" } : {}),
   });
 export const toolsIndex = [
+  ["workload", "Workload comparison", "Compare estimated effort and human oversight across a role’s workflows."],
+  ["cockpit", "Executive cockpit", "Compare department opportunity, protected work and role profiles across the portfolio."],
   [
     "scores",
     "Role scoring",
@@ -183,4 +185,27 @@ export function matchWorkflows(roles: Profile[], terms: string[]) {
       b.steps.length - a.steps.length ||
       a.role.title.localeCompare(b.role.title),
   );
+}
+
+export function sharedSteps(scope: Profile[], q = "") {
+  const groups = new Map<string, { role: Profile; step: Step }[]>();
+  for (const role of scope)
+      for (const step of role.steps) {
+        const title = step.title.trim().replace(/\s+/g, " ").toLowerCase();
+        if (q && !title.includes(q)) continue;
+        if (!groups.has(title)) groups.set(title, []);
+        groups.get(title)!.push({ role, step });
+      }
+  return [...groups.values()]
+    .map((rows) => ({
+      rows,
+      reach: new Set(rows.map((r) => r.role.family)).size,
+    }))
+    .filter((g) => g.reach > 1)
+    .sort(
+      (a, b) =>
+        b.reach - a.reach ||
+        b.rows.length - a.rows.length ||
+        a.rows[0].step.title.localeCompare(b.rows[0].step.title),
+    );
 }

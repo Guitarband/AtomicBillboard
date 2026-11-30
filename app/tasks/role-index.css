@@ -103,3 +103,27 @@ body:has(.role-page) { background: #faf9f5; }
 .role-page .detail-level {color:var(--report-blue)}
 .role-page .map-panel {background:#edf1f3}
 .role-page .list-title[aria-pressed="true"] {background:#dce7ed;box-shadow:inset 3px 0 var(--report-blue);color:var(--report-ink)}
+
+@media(min-width:761px){.role-page .work-map[data-view="map"] {grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.branch-picker {display:flex;align-items:center;gap:12px;font-size:14px;margin:0;padding:8px 14px;background:white;border-bottom:1px solid var(--report-rule)}
+.branch-picker select {flex:1;min-width:0;margin:0}
+.role-page .map-canvas {overflow:auto;max-height:65vh;min-height:250px;background-color:#f3f6f8}
+.role-page .map-canvas>svg {display:block;margin:auto;max-width:none;min-height:0}
+.role-page .task-depth-0 .node-shape {fill:var(--report-ink);stroke:#244d6b}
+.branch-label {display:grid;align-content:center;height:100%;gap:3px;color:var(--report-ink);pointer-events:none;font-size:14px;line-height:1.18}
+.branch-label small {font-size:11px;font-weight:600}
+.branch-label strong {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.task-depth-0 .branch-label {color:white}
+.branch-evidence {border-block:1px solid var(--report-rule);padding-block:10px;margin-block:12px}
+.branch-evidence h3,.branch-evidence p {margin:0 0 6px}
+.branch-evidence summary {cursor:pointer;color:var(--report-blue)}
+.role-page .task-details {padding:clamp(14px,1.8vw,28px)}
+.role-page .task-details h2 {font-size:clamp(23px,2.1vw,35px)}
+@media(prefers-reduced-motion:no-preference){
+ .work-map .task-connection {stroke-dasharray:1;stroke-dashoffset:0;animation:draw-branch .25s ease-out}
+ @keyframes draw-branch {from{stroke-dashoffset:1}}
+ .work-map .node-face {animation:node-reveal .23s ease-out}
+ @keyframes node-reveal {from{opacity:.12;transform:translateX(-8px)}}
+}
+
+.related-work-link {display:inline-block;margin:8px 0;color:var(--report-blue);font-size:14px}

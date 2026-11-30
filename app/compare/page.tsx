@@ -1,3 +1,5 @@
+import { canonicalRef } from "../../lib/catalogue/bookmark";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { browseCatalogue, catalogueHref } from "../../lib/catalogue/browse";
 import type { CatalogueRole } from "../../lib/catalogue/master.mjs";
@@ -40,6 +42,11 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
   const params = await searchParams;
   const get = (key: string) => typeof params[key] === "string" ? params[key] : undefined;
   const sector = get("sector"), domain = get("domain"), sample = get("sample") === "1";
+  if (["left","right"].some(k=>get(k) && canonicalRef(get(k)!) !== get(k))) {
+    const dest = new URLSearchParams();
+    for (const [k,v] of Object.entries(params)) if (typeof v === "string") dest.set(k,["left","right"].includes(k)?canonicalRef(v):v);
+    redirect("/compare?"+dest);
+  }
   const family = get("family");
   const back = catalogueHref({ sector, domain }, sample);
   const directory = sector && domain && await browseCatalogue({ sector, domain }, sample);
@@ -58,7 +65,7 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
     {choices.length >= 2 && <form className="compare-form" action="/compare">
       {Object.entries({sector,domain,family,...(sample ? {sample:"1"} : {})}).map(([k,v])=><input key={k} type="hidden" name={k} value={v}/>)}
       {[left,right].map((id,i)=><label key={i}>Profile {i+1}<select name={i ? "right" : "left"} defaultValue={id}>
-        {choices.map(c=><option key={c.value} value={c.value}>{c.title} · {c.grade || c.value}</option>)}</select></label>)}
+        {choices.map(c=><option key={c.value} value={c.value}>{c.title} · {c.grade || "Grade unrecorded"}</option>)}</select></label>)}
       <button type="submit">Compare</button></form>}
     {roles.length !== 2 ? <p role="status">{left && left === right ? "Select two different profiles." : "Two profiles from this family are required and must be available."}</p> : <>
       <div className="compare-pair">{roles.map((role,i)=><section key={role.rolePackageId}>

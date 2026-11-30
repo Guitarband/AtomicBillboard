@@ -9,6 +9,7 @@ import {
   type Profile,
   type Step,
 } from "../../lib/intelligence/model";
+import { useMeasureChange } from "./use-measure-change";
 import { Salary } from "./salary";
 
 import { exportTable } from "./csv";
@@ -67,8 +68,9 @@ function Num({
   );
 }
 function Stats({ items }: { items: [string, string | number][] }) {
+  const ref = useMeasureChange(JSON.stringify(items));
   return (
-    <dl className="stats">
+    <dl className="stats" ref={ref}>
       {items.map(([k, v]) => (
         <div key={k}>
           <dt>{k}</dt>

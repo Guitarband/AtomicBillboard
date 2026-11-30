@@ -20,6 +20,9 @@ model User {
   applications PublisherApplication[]
   studies CaseStudy[]
   visits Visit[]
+  anonymousId String?
+  researchActivity ResearchActivity[]
+  researchProfile ResearchProfile?
   shares Share[] @relation("Sharer")
   referrals Referral[] @relation("Recipient")
 }
@@ -274,4 +277,54 @@ model AtomicTask {
   subtask              RoleSubtask @relation(fields: [rolePackageId, taskId, subtaskId], references: [rolePackageId, taskId, subtaskId], onDelete: Cascade)
 
   @@id([rolePackageId, taskId, subtaskId, atomicId])
+}
+
+model ResearchActivity {
+  id String @id
+  anonymousId String
+  userId String?
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  path String
+  search String?
+  occurredAt DateTime
+  @@index([anonymousId])
+  @@index([userId, occurredAt])
+}
+
+
+model VendorAgent {
+  sourceRow Int @id
+  vendor String
+  function String
+  subprocess String?
+  name String
+  description String?
+  type String?
+  product String?
+  availability String?
+  basis String?
+  source String?
+  @@index([vendor])
+  @@index([function])
+}
+
+model VendorApplication {
+  sourceRow Int @id
+  domain String
+  vendor String
+  product String
+  agents String?
+  tasks String?
+  maturity String?
+  basis String?
+  @@index([vendor])
+  @@index([domain])
+}
+
+model ResearchProfile {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name String
+  role String
+  department String
 }
