@@ -37,6 +37,7 @@ function CurrentSectionLinks() {
 function SectionLinks({ pathname, explorer = false }: { pathname: string; explorer?: boolean }) {
   return sections.map(({ href, label }) => {
     const current = explorer ? (href === "/?explore=1" ? "location" : undefined)
+      : pathname.startsWith("/insights/") && href === "/dashboard" ? "location"
       : pathname === href ? "page" : pathname.startsWith(href + "/") ? "location" : undefined;
     return <Link key={href} href={href} aria-current={current}>{label}</Link>;
   });

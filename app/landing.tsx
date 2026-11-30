@@ -17,6 +17,13 @@ export function Landing() {
         <button type="submit">Find relevant workflows</button>
       </form>
     </section>
+    <section className="landing-section landing-examples" aria-labelledby="examples-title">
+      <h2 id="examples-title">Explore a business problem</h2>
+      <ul>{topics.slice(0,3).map(topic => <li key={topic.title}>
+        <Link href={"/insights/planner?"+new URLSearchParams({q:topic.title})}>{topic.title} <span aria-hidden="true">↗</span></Link>
+        <dl><dt>Measure of success</dt><dd>{topic.kpi}</dd></dl>
+      </li>)}</ul>
+    </section>
     <section className="landing-section landing-workflow" aria-labelledby="workflow-title">
       <div><h2 id="workflow-title">From a business problem to a pilot</h2>
         <p>Billboard breaks workflows into the atomic steps people perform. Use the catalogue to see what work could be assisted, what needs human oversight, and what you would measure in a pilot.</p>
@@ -26,13 +33,6 @@ export function Landing() {
         <li><strong>Inspect the steps</strong><p>Open a role map and review the recorded outcomes, evidence and quality checks.</p></li>
         <li><strong>Model the change</strong><p>Sign in to compare adoption scenarios using case volumes, handling times and costs.</p></li>
       </ol>
-    </section>
-    <section className="landing-section landing-examples" aria-labelledby="examples-title">
-      <h2 id="examples-title">Start with a problem</h2>
-      <ul>{topics.slice(0,3).map(topic => <li key={topic.title}>
-        <Link href={"/insights/planner?"+new URLSearchParams({q:topic.title})}>{topic.title} <span aria-hidden="true">↗</span></Link>
-        <p>{topic.kpi}</p>
-      </li>)}</ul>
     </section>
     <section className="landing-index landing-section"><h2>Explore by business function</h2>
       <Suspense fallback={<LoadingSignal label="Loading departments"/>}><LeadingDepartments/></Suspense>
