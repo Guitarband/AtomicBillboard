@@ -1,6 +1,7 @@
 "use client";
 
 import { useMeasureChange } from "./use-measure-change";
+import { OversightChart } from "./oversight-chart";
 import Link from "next/link";
 import { useState } from "react";
 import type { DepartmentSummary } from "../../lib/intelligence/portfolio";
@@ -24,8 +25,6 @@ export function Cockpit({ departments, sample }: {departments: DepartmentSummary
   const bands = bandLabels.map((_,i)=>scope.reduce((n,d)=>n+d.bands[i],0));
   const score = scored ? total("sum") / scored : null;
   const summaryRef = useMeasureChange(JSON.stringify([area, selected]));
-  const plotted = industry.filter(d=>d.scored);
-  const maxSteps = Math.max(1,...plotted.map(d=>d.steps));
   const largest = scope.flatMap(d=>d.largest).sort((a,b)=>b.steps-a.steps || a.title.localeCompare(b.title) || a.id.localeCompare(b.id)).slice(0,5);
   const select = (id:string) => setSelected(old=>old===id ? "" : id);
   return <div className="cockpit">
@@ -40,16 +39,7 @@ export function Cockpit({ departments, sample }: {departments: DepartmentSummary
       <div className="opportunity-grid">{(all?ranked:ranked.slice(0,8)).map(d=><button key={d.id} aria-pressed={selected===d.id} onClick={()=>select(d.id)}>
         <strong>{d.name}</strong><small>{d.area}</small><span>{fmt(d.steps)} steps · {d.scored?mean(d).toFixed(1)+"% propensity":"Unscored"}</span></button>)}</div>
       {ranked.length>8 && <button className="link" onClick={()=>setAll(!all)}>{all?"Show fewer departments":"Show all "+ranked.length+" departments"}</button>}</section>
-    <div className="cockpit-charts"><section><h2>Opportunity and oversight</h2>
-      <p>Each bubble is a department. Larger bubbles represent more steps. Select one to inspect it.</p>
-      <div className="axis-label">Protected steps (%)</div>
-      <div className="bubble-chart"><span className="axis-high">100</span><span className="axis-low">0</span>
-      {plotted.map(d=>{
-        const oversight=100*d.protected/d.steps;
-        const size=8+24*Math.sqrt(d.steps/maxSteps);
-        const label=d.name+" · "+mean(d).toFixed(1)+"% propensity · "+oversight.toFixed(1)+"% protected";
-        return <button key={d.id} style={{left:mean(d)+"%",bottom:oversight+"%",width:size,height:size}} title={label} aria-label={label} aria-pressed={selected===d.id} onClick={()=>select(d.id)}/>;
-      })}</div><div className="axis-bottom"><span>0</span>Mean AI propensity (%)<span>100</span></div></section>
+    <div className="cockpit-charts"><OversightChart departments={industry} selected={selected} onSelect={setSelected}/>
       <section><h2>AI propensity distribution</h2><p>{focus?.name || area || "All industries"} · {fmt(scored)} scored steps</p>
       <div className="band-chart">{bandLabels.map((band,i)=><div key={band}><span>{band}</span><strong>{fmt(bands[i])}</strong><meter aria-label={band} min={0} max={scored||1} value={bands[i]}/></div>)}</div></section></div>
     <section><h2>Largest role profiles</h2><p>Ranked by atomic steps in the selected scope.</p>

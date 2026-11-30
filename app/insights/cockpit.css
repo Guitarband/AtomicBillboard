@@ -6,7 +6,7 @@
 .cockpit .portfolio-summary {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px;background:var(--report-ink);color:white}
 .portfolio-summary dl {display:flex;flex-wrap:wrap;gap:10px 32px;margin:12px 0 0}
 .portfolio-summary dd {margin:0;font-size:clamp(20px,2vw,33px);font-weight:600;font-variant-numeric:tabular-nums}
-.portfolio-summary dt,.axis-label,.axis-bottom {font-size:13px}
+.portfolio-summary dt,.axis-label {font-size:13px}
 .cockpit .portfolio-summary p {grid-column:1/-1;margin:0;color:#d7e3ee}
 .score-dial {display:grid;place-items:center;width:clamp(78px,9vw,124px)}
 .score-dial>* {grid-area:1/1}
@@ -17,15 +17,21 @@
 .opportunity-grid button {display:grid;align-content:start;gap:2px;text-align:left;background:#edf2f5;color:var(--report-ink);border:1px solid #c8d5dd;border-left:4px solid #588071;padding:10px}
 .opportunity-grid button[aria-pressed=true] {background:#274b43;color:white}
 .opportunity-grid small,.opportunity-grid span {font-size:12px}
-.cockpit-charts {display:grid;grid-template-columns:1.1fr 1fr;gap:15px}
+.cockpit-charts {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:15px}
 .bubble-chart {position:relative;height:160px;margin:12px 20px 4px 30px;border:1px solid #b7c8d4;background:repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),#e1e9ed calc(25% - 1px) 25%)}
 .bubble-chart button {position:absolute;transform:translate(-50%,50%);background:#487d70b8;border:1px solid #275d54;border-radius:100%;padding:0}
 .bubble-chart button:is(:focus-visible,[aria-pressed=true]) {background:#122f4d;z-index:1;outline:2px solid #ae6927}
-.axis-high,.axis-low {position:absolute;right:calc(100% + 4px);font-size:11px}
-.axis-high {top:-5px}.axis-low {bottom:-5px}
-.axis-bottom {display:flex;justify-content:space-between;margin-inline:26px 15px}
 .band-chart {display:grid;gap:9px}
 .band-chart>div,.cockpit-role {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
 .band-chart meter {width:100%;height:13px}
 .cockpit-role {border-top:1px solid var(--report-rule);padding-block:8px}
 @media(max-width:780px){.cockpit-charts {grid-template-columns:minmax(0,1fr)}.portfolio-summary dl {gap:6px 14px}}
+
+.oversight-panel label {display:block;max-width:420px}
+.oversight-panel .axis-label {margin-top:16px}
+.oversight-panel .bubble-chart {height:215px;background:#f8faf9;margin:19px 17px 5px 29px}
+.bubble-gridline {position:absolute;left:0;right:0;border-top:1px solid #dce6ea;pointer-events:none}
+.bubble-gridline span {position:absolute;right:calc(100% + 7px);transform:translateY(-50%);font-size:11px;color:var(--muted)}
+.bubble-ticks {display:flex;justify-content:space-between;margin-inline:24px 9px;font-size:11px;color:var(--muted)}
+.oversight-panel .bubble-caption {text-align:center;margin:3px 0 8px}
+.oversight-panel .bubble-selection {min-height:36px;margin-bottom:0}
