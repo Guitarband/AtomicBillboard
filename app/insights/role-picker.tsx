@@ -15,11 +15,13 @@ export type Option = {
 export function RolePicker({
   options,
   selected,
+  choosing = false,
   view,
   sample,
 }: {
   options: Option[];
   selected: Option;
+  choosing?: boolean;
   view: string;
   sample: boolean;
 }) {
@@ -43,9 +45,9 @@ export function RolePicker({
     list.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
   if (order === "Step count") list.sort((a, b) => b.count - a.count);
   return (
-    <details className="picker">
+    <details className="picker" open={choosing || undefined}>
       <summary>
-        Change role or grade <strong>{selected.title}</strong>
+        {choosing ? "Choose your role and grade" : <>Change role or grade <strong>{selected.title}</strong></>}
       </summary>
       <div className="filters">
         <label>

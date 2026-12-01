@@ -9,9 +9,10 @@ import { ToolDirectory } from "../tool-directory";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { catalogue } from "../../../lib/intelligence/catalogue";
-import { average, roleUrl, toolsIndex } from "../../../lib/intelligence/model";
+import { average, eligible, protectedStep, roleUrl, toolsIndex } from "../../../lib/intelligence/model";
 import { RolePicker } from "../role-picker";
 import { Workload } from "../workload";
+import { RoleOutlook } from "../role-outlook";
 import { RoleTools } from "../role-tools";
 import { Planner, Patterns, insightLink, type Params } from "../discovery";
 import "../intelligence.css";
@@ -78,13 +79,14 @@ export default async function Research({
       }))
     : [];
   const selected = options.find((r) => r.id === chosen?.id);
+  const choosing = view === "scores" && query.choose === "1" && !query.role;
   return (
     <main className="intel research-view">
       <div className="tool-layout">
         <ToolDirectory current={view} links={toolsIndex.map(([id, label]) => ({id, label, href: insightLink(id, scope)}))}/>
         <div className="tool-sheet">
       <header className="tool-intro">
-        <h1>{tool[1]}</h1>
+        <h1>{choosing ? "Explore your role’s exposure to AI" : tool[1]}</h1>
         <p>{tool[2]}</p>
         {sample && <small>Sample collection</small>}
       </header>
@@ -96,9 +98,17 @@ export default async function Research({
               key={chosen.id}
               options={options}
               selected={selected}
+              choosing={choosing}
               view={view}
               sample={sample}
             />
+            {!choosing && <>
+            {view === "scores" && <section className="role-exposure">
+              <h2>How could AI change this role?</h2>
+              <p>For {chosen.title}, <strong>{chosen.steps.filter(s => eligible(s)).length} of {chosen.steps.length} recorded steps</strong> meet the assistance criteria. {chosen.steps.filter(protectedStep).length} have a protected human responsibility.</p>
+              <details><summary>How to read this assessment</summary><p>A candidate needs an estimated propensity of at least 65%, recorded human involvement and no protected responsibility. These counts measure task exposure. Predicting when a job will change would also require adoption and timing data. {chosen.steps.filter(s => s.score === null).length} steps lack a propensity estimate.</p></details>
+            </section>}
+            {view === "scores" && <RoleOutlook key={chosen.id + sample} storageKey={"billboard.outlook." + (sample ? "sample." : "live.") + chosen.id} candidates={chosen.steps.filter(s => eligible(s)).length} protectedCount={chosen.steps.filter(protectedStep).length} total={chosen.steps.length}/>}
             <Link className="return-role" href={roleUrl(chosen, sample)}>
               Open role map & outline ↗
             </Link>
@@ -111,7 +121,7 @@ export default async function Research({
                   ? query.flow
                   : undefined
               }
-            />}
+            />}</>}
           </>
         ) : (
           <p>

@@ -4,7 +4,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { createAuthMiddleware, APIError } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
 import { db } from "./db";
-import { emailDomain } from "./email-policy.mjs";
+import { emailDomain, studentTrialDomain } from "./email-policy.mjs";
 
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -40,8 +40,8 @@ export const auth = betterAuth({
     if (ctx.path === "/email-otp/send-verification-otp" && ctx.body?.type !== "sign-in") throw APIError.fromStatus("BAD_REQUEST");
     const email = typeof ctx.body?.email === "string" ? ctx.body.email.trim().toLowerCase() : "";
     const domain = emailDomain(email);
-    if (!domain || !await db.approvedDomain.findUnique({where:{domain}})) {
-      throw APIError.fromStatus("BAD_REQUEST", {message:"Use an approved work email address."});
+    if (!domain || (!studentTrialDomain(domain) && !await db.approvedDomain.findUnique({where:{domain}}))) {
+      throw APIError.fromStatus("BAD_REQUEST", {message:"Use an eligible work or school email address."});
     }
   }) },
 });

@@ -176,3 +176,42 @@ header.site-header {background:var(--desk-navy);border-color:#30475a}
 .landing .landing-examples dl {margin:18px 0 0;border-top:1px solid var(--desk-edge);padding-top:10px}
 .landing .landing-examples dt {font-size:.8rem;color:var(--billboard-muted)}
 .landing .landing-examples dd {margin:3px 0 0;font-weight:500}
+.landing .opportunity-index {
+  display:grid;
+  grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);
+  gap:clamp(24px,5vw,76px);
+  padding:clamp(20px,3vw,44px);
+  background:var(--desk-navy);
+  color:#eef4f6;
+}
+.landing .opportunity-index h2 {color:white;max-width:16ch}
+.opportunity-index header p {max-width:40ch;color:#c8d6df}
+.opportunity-index details {border-top:1px solid #597082;padding:0 0 2px}
+.opportunity-index details:last-child {border-bottom:1px solid #597082}
+.opportunity-index summary {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;cursor:pointer;list-style:none}
+.opportunity-index summary::-webkit-details-marker {display:none}
+.index-indicator::after {content:"+";color:#a6dac2;font-size:22px}
+details[open] .index-indicator::after {content:"−"}
+.opportunity-index dl {display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:0 0 14px}
+.opportunity-index dt {font-size:.8rem;color:#bed3ca}
+.opportunity-index dd {margin:4px 0 0}
+.opportunity-index details>a {display:inline-block;margin-bottom:16px;color:#c0e8d2;text-underline-offset:4px}
+.landing-workflow li a {font-weight:600;text-underline-offset:3px}
+@media(max-width:720px) {
+  .landing .opportunity-index,.opportunity-index dl {grid-template-columns:1fr}
+}
+.landing .problem-entry form {padding:0;background:transparent;border:0;margin:20px 0 12px}
+.problem-entry aside {padding:clamp(20px,3vw,40px);background:#e8f0ec;border-left:3px solid var(--report-green)}
+.problem-entry aside h2 {margin:0;font-size:clamp(24px,3vw,38px)}
+.problem-entry a {font-weight:600;text-underline-offset:3px}
+.role-exposure {padding:16px 20px;margin:16px 0;background:#edf3f0;border-left:3px solid var(--report-green)}
+.role-exposure h2 {margin:0}
+.role-outlook {padding:clamp(14px,2vw,28px);border:1px solid var(--desk-edge);margin-block:16px}
+.outlook-columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px)}
+.outlook-columns section {min-width:0;border-top:2px solid var(--desk-blue)}
+.outlook-columns h3 {margin-block:12px}
+.outlook-columns select {display:block;min-height:36px}
+.outlook-columns input[type=range] {accent-color:var(--report-green)}
+.outlook-columns table {width:100%;font-variant-numeric:tabular-nums}
+.outlook-columns :is(th,td,caption) {text-align:left}
+@media(max-width:720px){.outlook-columns {grid-template-columns:1fr}}

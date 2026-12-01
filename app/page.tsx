@@ -89,7 +89,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
             {role.jobGrade && <div><dt>Grade</dt><dd>{role.jobGrade}</dd></div>}
           </dl></details>
         </div>
-        <nav className="role-tools" aria-label="Role research tools">{[["workload","Compare workload"],["scores","Role scoring"],["impact","Model adoption"],["pay","Compare salaries"]].map(([id,label])=>
+        <nav className="role-tools" aria-label="Role research tools">{[["workload","Compare workload"],["scores","AI exposure & outlook"],["impact","Model adoption"],["pay","Compare salaries"]].map(([id,label])=>
           <Link key={id} href={"/insights/"+id+"?"+new URLSearchParams({role:roleId!,...(sample?{sample:"1"}:{})})}>{label} ↗</Link>)}<SaveButton href={signature} kind="role"/></nav>
         <TaskExplorer key={signature} initialNode={typeof params.node === "string" ? params.node : undefined} roleHref={signature} tasks={roleTaskTree(role, bookmark)} />
       </>}

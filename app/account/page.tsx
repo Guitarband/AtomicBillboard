@@ -18,7 +18,7 @@ export default function Account() {
     try {
       if (!sent) {
         const result = await authClient.emailOtp.sendVerificationOtp({email:address,type:"sign-in"});
-        if (result.error) {setMessage(result.error.status===400 ? "Use an approved work email address." : "Could not send a code. Try again shortly.");return;}
+        if (result.error) {setMessage(result.error.status===400 ? "Use an eligible work or school email address." : "Could not send a code. Try again shortly.");return;}
         setEmail(address);
         setSent(true);
       } else {
@@ -40,8 +40,8 @@ export default function Account() {
       </> : <form onSubmit={submit}>
         {sent ? <><p>We sent an eight-character code to <strong>{email}</strong>.</p>
           <label>Verification code<input name="otp" autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} pattern="[A-Za-z0-9]{8}" maxLength={8} autoFocus required/></label></>
-        : <><p>Use an approved work email to receive a one-time code.</p>
-          <label>Work email<input type="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} required/></label></>}
+        : <><p>Use an eligible work or school email to receive a one-time code.</p>
+          <label>Work or school email<input type="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} required/></label></>}
         <button disabled={busy}>{busy ? "Please wait…" : sent ? "Verify and continue" : "Email me a code"}</button>
         {sent && <button type="button" className="link" disabled={busy} onClick={()=>{setSent(false);setMessage("")}}>Change email or request a new code</button>}
       </form>}
