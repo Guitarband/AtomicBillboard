@@ -2,7 +2,7 @@
 
 1. In Vercel, add `DATABASE_URL` for your PostgreSQL database and `BETTER_AUTH_SECRET` with a unique random secret of at least 32 characters. Set variables separately for each environment and use a separate preview database.
 2. Add `RESEND_API_KEY` with sending access and `EMAIL_FROM` such as `Billboard <login@example.com>`. Use a sender domain verified in Resend. The Resend test sender is limited to the Resend account's own email.
-3. Enable Vercel System Environment Variables so Better Auth can use `VERCEL_URL`. Set `BETTER_AUTH_URL` to the app origin when the Vercel variable is unavailable, including on localhost.
+3. Enable Vercel System Environment Variables so Better Auth can use `VERCEL_URL`. Set `BETTER_AUTH_URL` to the exact HTTPS origin visitors use if you have a custom domain. The app also trusts the deployment, branch and production URLs supplied by Vercel. Redeploy after updating these variables. For local development use the localhost origin.
 4. Run `npx prisma migrate deploy` against the intended database before rollout. Generate the Prisma client before building with `npm ci && npx prisma generate`, then build with `npm run build`. Ensure each permitted work email domain has an `ApprovedDomain` record.
 5. Use an inbox you control on an approved work domain. Request a code, verify it, complete the research profile and return to the planner. Submit another code request, confirm it delivers, and verify the previous code no longer grants access.
 

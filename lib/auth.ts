@@ -6,11 +6,14 @@ import { emailOTP } from "better-auth/plugins";
 import { db } from "./db";
 import { emailDomain, studentTrialDomain } from "./email-policy.mjs";
 
+import { trustedAppOrigins } from "./auth-origins.mjs";
+
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 export const auth = betterAuth({
   appName: "Atomic Billboard",
   baseURL: process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : process.env.BETTER_AUTH_URL,
+  trustedOrigins: trustedAppOrigins(process.env),
   database: prismaAdapter(db, { provider: "postgresql", transaction: true }),
   plugins: [emailOTP({
     otpLength: 8,
