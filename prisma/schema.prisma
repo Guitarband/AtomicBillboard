@@ -328,3 +328,17 @@ model ResearchProfile {
   role String
   department String
 }
+
+model ErrorLog {
+  id String @id
+  createdAt DateTime @default(now())
+  userId String?
+  source String
+  route String
+  digest String?
+  message String
+  userAgent String
+  device String
+  @@index([createdAt])
+  @@index([digest])
+}

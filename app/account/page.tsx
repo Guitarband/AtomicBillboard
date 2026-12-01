@@ -37,11 +37,11 @@ export default function Account() {
         <p>{session.user.email}</p>
         <a href="/onboarding?edit=1">Edit research profile</a>
         <p><button onClick={async()=>{await authClient.signOut();location.assign("/")}}>Sign out</button></p>
-      </> : <form onSubmit={submit}>
+      </> : <form key={sent ? "verify-code" : "request-code"} onSubmit={submit}>
         {sent ? <><p>We sent an eight-character code to <strong>{email}</strong>.</p>
           <label>Verification code<input name="otp" autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} pattern="[A-Za-z0-9]{8}" maxLength={8} autoFocus required/></label></>
         : <><p>Use an eligible work or school email to receive a one-time code.</p>
-          <label>Work or school email<input type="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} required/></label></>}
+          <label>Work or school email<input name="email" type="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} required/></label></>}
         <button disabled={busy}>{busy ? "Please wait…" : sent ? "Verify and continue" : "Email me a code"}</button>
         {sent && <button type="button" className="link" disabled={busy} onClick={()=>{setSent(false);setMessage("")}}>Change email or request a new code</button>}
       </form>}
