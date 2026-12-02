@@ -1,4 +1,5 @@
 export type Step = {
+  mapNodeId?: string;
   id: string;
   title: string;
   flow: string;

@@ -1,29 +1,58 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ResearchProfile } from "../../lib/research-profile";
+import { StepProgress } from "../ui/account-controls";
 
-export function ProfileForm({profile,next}: {profile?:ResearchProfile;next:string}) {
-  const [message,setMessage]=useState("");
-  const [busy,setBusy]=useState(false);
+const questions = [
+  {title:"Your organisation",fields:[
+    {key:"name",label:"Your name",max:100,auto:"name"},
+    {key:"company",label:"Company or institution",max:120,auto:"organization"}]},
+  {title:"Your work",fields:[
+    {key:"role",label:"What is your role?",max:100,auto:"organization-title"},
+    {key:"department",label:"Which department do you work in?",max:100},
+    {key:"responsibilities",label:"What tasks take up your time?",max:500,hint:"For example, reviewing loan applications and resolving credit exceptions."}]},
+  {title:"Your research interests",fields:[
+    {key:"goal",label:"Which problem would you like to explore first? (optional)",max:200,hint:"For example, reducing the time to a credit decision."}]}
+] as const;
+
+export function ProfileForm({profile,email,next}: {profile?:ResearchProfile;email:string;next:string}) {
   const [ready,setReady]=useState(false);
   useEffect(()=>setReady(true),[]);
-  async function save(event:FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const fields=Object.fromEntries(new FormData(event.currentTarget));
-    setBusy(true);
+  const [step,setStep]=useState(0);
+  const [values,setValues]=useState({...profile});
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState("");
+  const heading=useRef<HTMLHeadingElement>(null);
+  function move(index:number) {
+    setStep(index);
     setMessage("");
-    try {
-      const response=await fetch("/api/research-profile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(fields)});
-      if (!response.ok) {setMessage("Could not save your profile. Check the fields and try again.");return;}
-      location.assign(next);
-    } catch {setMessage("Could not save your profile. Try again shortly.");}
-    finally {setBusy(false);}
+    requestAnimationFrame(()=>heading.current?.focus());
   }
-  return <form method="post" onSubmit={save}>
-    <label>Name<input name="name" defaultValue={profile?.name} autoComplete="name" maxLength={100} required/></label>
-    <label>Job title<input name="role" defaultValue={profile?.role} autoComplete="organization-title" maxLength={100} required/></label>
-    <label>Business function or department<input name="department" defaultValue={profile?.department} placeholder="For example, lending operations" maxLength={100} required/></label>
-    <button disabled={busy || !ready}>{busy?"Saving…":"Save and continue"}</button>
+  async function submit(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (step<questions.length-1) {move(step+1);return;}
+    setBusy(true);
+    try {
+      const response=await fetch("/api/research-profile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...values,goal:values.goal || ""})});
+      if (!response.ok) throw new Error();
+      location.assign(next);
+    } catch {setMessage("Your answers are still here. Please try saving again.");setBusy(false);}
+  }
+  return <form onSubmit={submit}>
+    <small>Step {step+1} of {questions.length}</small>
+    <StepProgress step={step+1} total={questions.length}/>
+    <div className="setup-group" key={step}>
+      <h2 ref={heading} tabIndex={-1}>{questions[step].title}</h2>
+      {step===0 && <label>Verified email<input value={email} readOnly/></label>}
+      {questions[step].fields.map(q=><label key={q.key}>{q.label}
+        {"hint" in q ? <textarea value={values[q.key] || ""} placeholder={q.hint} maxLength={q.max} required={q.key!=="goal"}
+          onChange={e=>setValues({...values,[q.key]:e.target.value})}/> :
+          <input disabled={!ready} value={values[q.key] || ""} maxLength={q.max} required pattern=".*\S.*" autoComplete={"auto" in q?q.auto:undefined}
+            onChange={e=>setValues({...values,[q.key]:e.target.value})}/>}
+      </label>)}
+    </div>
+    {step>0 && <button type="button" className="secondary" disabled={busy} onClick={()=>move(step-1)}>Back</button>}{" "}
+    <button disabled={!ready || busy}>{busy?"Saving…":step===2?"Save and continue":"Continue"}</button>
     {message && <p role="alert">{message}</p>}
   </form>;
 }

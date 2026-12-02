@@ -1,3 +1,4 @@
+import { ProfileMatches } from "./profile-matches";
 import { researchContext } from "../../lib/research-profile";
 import { Suspense } from "react";
 import { LeadingDepartments } from "./coverage";
@@ -16,7 +17,7 @@ export async function Dashboard() {
     <header className="home-title"><h1>Research dashboard</h1>
       <nav aria-label="Catalogue shortcuts"><ShortlistLink/></nav>
     </header>
-    {context && <section className="catalogue-entry"><h2>Research for {context.department}</h2><p>{context.role}</p><Link href={"/insights/planner?"+new URLSearchParams({q:context.department})}>Find workflows in your function →</Link></section>}
+    {context && <Suspense fallback={<LoadingSignal label="Finding relevant workflows"/>}><ProfileMatches profile={context}/></Suspense>}
     <div className="catalogue-entry"><IllustratedChoice title="Explore roles and departments" href="/?explore=1" illustration="Banking operations" description="Choose an industry, find a department and open a role’s task map."/></div>
     <div className="dashboard-desk"><TopicDesk/>
       <section className="research-tools"><h2>Research tools</h2>

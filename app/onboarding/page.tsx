@@ -17,10 +17,10 @@ export default async function Onboarding({searchParams}: {searchParams:Promise<{
   const session = await researchSession();
   if (!session?.user.emailVerified) redirect("/account");
   const profile = await researchProfile(session.user.id);
-  if (profile && query.edit !== "1") redirect(next);
+  if (profile?.company && profile.responsibilities && query.edit !== "1") redirect(next);
 
   return <main className="auth-page"><aside><h2>Research profile</h2><p>Billboard uses your role and function to prioritise relevant catalogue results.</p></aside>
     <section><h1>{profile ? "Edit your profile" : "Tell us about your work"}</h1>
-      <ProfileForm profile={profile} next={next}/>
+      <ProfileForm profile={profile} email={session.user.email} next={next}/>
     </section></main>;
 }

@@ -322,6 +322,9 @@ model VendorApplication {
 }
 
 model ResearchProfile {
+  company String?
+  responsibilities String?
+  goal String?
   userId String @id
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   name String
