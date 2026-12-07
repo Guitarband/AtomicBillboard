@@ -259,6 +259,10 @@ details[open] .index-indicator::after {content:"−"}
   .account-overlay[data-state=closed],.account-dialog[data-state=closed] {animation:setup-appear .15s ease-in reverse}
   @keyframes setup-appear {from {opacity:0;translate:0 3px} to {opacity:1;translate:0 0}}
 }
+
+/* Last-resort route-scoped sizing: auth must not inherit the global content rail. */
+#page-content:has(> .auth-page) {width:100vw !important;max-width:none !important;padding-inline:0 !important;margin-inline:0 !important}
+#page-content:has(> .auth-page) > .auth-page {width:100vw !important;max-width:none !important;margin-inline:0 !important}
 .loading-shell {width:min(100%,1440px);padding:20px var(--billboard-gutter)}
 .data-skeleton {display:grid;gap:12px;margin:12px 0}
 .skeleton-split {grid-template-columns:2fr 1fr}
