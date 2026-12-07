@@ -19,8 +19,8 @@ export default async function Onboarding({searchParams}: {searchParams:Promise<{
   const profile = await researchProfile(session.user.id);
   if (profile?.company && profile.responsibilities && query.edit !== "1") redirect(next);
 
-  return <main className="auth-page"><aside><h2>Research profile</h2><p>Billboard uses your role and function to prioritise relevant catalogue results.</p></aside>
+  return <div className="auth-page" role="main"><aside><h2>Research profile</h2><p>Billboard uses your role and function to prioritise relevant catalogue results.</p></aside>
     <section><h1>{profile ? "Edit your profile" : "Tell us about your work"}</h1>
       <ProfileForm name={session.user.name} profile={profile} email={session.user.email} next={next}/>
-    </section></main>;
+    </section></div>;
 }
