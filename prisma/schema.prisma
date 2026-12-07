@@ -5,6 +5,32 @@ datasource db {
   provider = "postgresql"
   url = env("DATABASE_URL")
 }
+enum UserRole {
+  reader
+  contributor
+  editor
+  admin
+}
+enum OrganisationRole {
+  contributor
+  admin
+}
+enum PublisherApplicationStatus {
+  pending
+  approved
+  rejected
+}
+enum CaseStudyStatus {
+  draft
+  submitted
+  changes_requested
+  published
+}
+enum CorrectionStatus {
+  submitted
+  approved
+  rejected
+}
 model User {
   id String @id
   name String
@@ -15,7 +41,7 @@ model User {
   updatedAt DateTime @updatedAt
   sessions Session[]
   accounts Account[]
-  role String @default("reader")
+  role UserRole @default(reader)
   memberships OrganisationMember[]
   applications PublisherApplication[]
   studies CaseStudy[]
@@ -71,7 +97,7 @@ model PublisherApplication {
   user User @relation(fields: [userId], references: [id])
   organisation String
   details String
-  status String @default("pending")
+  status PublisherApplicationStatus @default(pending)
   createdAt DateTime @default(now())
 }
 model CaseStudy {
@@ -86,7 +112,7 @@ model CaseStudy {
   limitations String
   sourceUrl String
   rightsAttested Boolean @default(false)
-  status String @default("draft")
+  status CaseStudyStatus @default(draft)
   reviewNote String @default("")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -171,7 +197,7 @@ model Correction {
   authorId String
   baseVersionId String
   proposed Json
-  status String @default("submitted")
+  status CorrectionStatus @default(submitted)
   note String @default("")
   createdAt DateTime @default(now())
 }
@@ -188,7 +214,7 @@ model OrganisationMember {
   organisation Organisation @relation(fields:[organisationId], references:[id], onDelete:Cascade)
   userId String
   user User @relation(fields:[userId], references:[id], onDelete:Cascade)
-  role String @default("contributor")
+  role OrganisationRole @default(contributor)
   createdAt DateTime @default(now())
   @@unique([organisationId,userId])
 }
