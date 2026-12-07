@@ -31,7 +31,7 @@ export default function Account() {
     finally {setBusy(false);}
   }
   return <main className="auth-page">
-    <aside><h2>Billboard</h2><p>Research how work is done, find the roles and tasks behind a business problem, and understand where AI assistance may change the workflow.</p><p>Sign in to continue a saved exploration, compare role exposure, and keep your research interests in one place.</p></aside>
+    <aside><h2>Atomic Billboard</h2><p>Research how work is done, find the roles and tasks behind a business problem, and understand where AI assistance may change the workflow.</p><p>Sign in to continue a saved exploration, compare role exposure, and keep your research interests in one place.</p></aside>
     <section><h1>{session ? "Your account" : "Sign in"}</h1>
       {isPending ? <p role="status">Checking your session…</p> : session ? <>
         <p>{session.user.email}</p>
