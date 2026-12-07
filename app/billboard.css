@@ -126,7 +126,8 @@ body:has(.site-content .auth-page) .auth-page>aside p {margin-left:auto}
 @media(max-width:650px){body:has(.site-content .auth-page) .auth-page {grid-template-columns:1fr}body:has(.site-content .auth-page) .auth-page>aside,body:has(.site-content .auth-page) .auth-page>section {min-height:50dvh}}
 
 /* Override the global `main { max-width }` rule for the full-width auth route. */
-.site-content > .auth-page {display:grid;align-self:stretch;flex:1 1 auto;width:100%;max-width:none;margin:0;box-sizing:border-box}
+.site-content:has(> .auth-page) {width:100%;max-width:none;padding-inline:0}
+.site-content > .auth-page {display:grid;align-self:stretch;flex:1 1 auto;width:100vw;max-width:none;margin:0 0 0 calc(50% - 50vw);box-sizing:border-box}
 
 /* The research desk uses a dark navigation frame and light working surfaces. */
 :root {
