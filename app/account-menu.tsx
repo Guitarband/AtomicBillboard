@@ -28,15 +28,14 @@ export function AccountMenu({account}:{account:AccountSummary}) {
       <div><Dialog.Description>Your Billboard account</Dialog.Description>
       <Dialog.Title>{account.name || "Your profile"}</Dialog.Title><p>{[account.role,account.company].filter(Boolean).join(" · ")}</p></div>
     </header>
-    <dl className="profile-record">
+    <div className="profile-body"><dl className="profile-record">
       <div><dt>Email</dt><dd>{account.email}</dd></div>
       <div><dt>Company</dt><dd>{account.company || "Profile setup pending"}</dd></div>
       <div><dt>Role</dt><dd>{account.role || "Not provided"}</dd></div>
       <div><dt>Department</dt><dd>{account.department || "Not provided"}</dd></div>
-      <div><dt>Corporate interests</dt><dd>{account.interests || "Not selected yet"}</dd></div>
       <div><dt>Member since</dt><dd>{new Date(account.createdAt).toLocaleDateString(undefined,{month:"long",year:"numeric"})}</dd></div>
-    </dl>
-    <footer className="profile-actions"><a href="/profile/interests">Edit interests</a><button onClick={signOut} disabled={busy}>{busy?"Signing out…":"Sign out"}</button></footer>
+    </dl><section className="profile-interests"><div><h3>Corporate interests</h3><a href="/profile/interests" aria-label="Edit corporate interests" title="Edit corporate interests">✎</a></div><p>{account.interests || "Not selected yet"}</p></section></div>
+    <footer className="profile-actions"><button onClick={signOut} disabled={busy}>{busy?"Signing out…":"Sign out"}</button></footer>
     {failed && <p role="alert">Could not sign out. Try again.</p>}
   </DialogContent></Dialog.Root>;
 }

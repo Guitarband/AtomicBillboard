@@ -299,6 +299,18 @@ details[open] .index-indicator::after {content:"−"}
 .account-dialog .profile-record>div:first-child {border:0}
 .profile-actions {padding:14px 24px 20px;border-top:1px solid var(--desk-edge);text-align:right}
 .account-dialog:has(.profile-identity) .account-close {color:white}
+.account-dialog:has(.profile-identity) {width:min(800px,calc(100vw - 32px));min-height:min(600px,90dvh)}
+.profile-body {display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:28px 32px}
+.profile-body .profile-record {padding:0}
+.account-dialog .profile-body .profile-record>div {display:block;padding:0 0 18px;border:0}
+.profile-body dt {color:#64757c;margin-bottom:3px}
+.profile-interests {border-left:1px solid var(--desk-edge);padding-left:32px}
+.profile-interests>div {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile-interests h3 {margin:0;font-size:1rem}
+.profile-interests a {font-size:1.25rem;text-decoration:none;line-height:1}
+.profile-interests p {overflow-wrap:anywhere}
+.profile-actions {justify-content:flex-end;padding-inline:32px}
+@media(max-width:600px){.account-dialog:has(.profile-identity){min-height:0}.profile-body{grid-template-columns:1fr;gap:12px;padding:24px}.profile-interests{border-left:0;border-top:1px solid var(--desk-edge);padding:20px 0 0}}
 .billboard-select {display:inline-flex;vertical-align:middle;align-items:center;justify-content:space-between;gap:12px;min-height:38px;max-width:100%;background:white;border:1px solid #91a8a0;border-radius:4px;color:#172d43;padding:7px 10px;font:inherit;text-align:left}
 label>.billboard-select {display:flex;margin-top:4px}
 .billboard-select>span:first-child {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
