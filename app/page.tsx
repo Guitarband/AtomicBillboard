@@ -51,9 +51,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
     redirect(catalogueHref(trail, sampleRequested) + (node ? "&node="+canonicalRef(node) : ""));
   }
   return <Suspense key={catalogueHref(trail,sampleRequested)} fallback={<main className="catalogue-page">
-    <SelectionTrail trail={trail} sample={sampleRequested}/>
-    <h1>{roleId ? "Role task map" : domain ? "Find a role" : sector ? "Choose a department" : "Explore an industry"}</h1>
-    <DataSkeleton label="Loading catalogue records" split={!!roleId}/>
+    <div className="explorer-mast">{sector ? <SelectionTrail trail={trail} sample={sampleRequested}/> : <span className="explorer-name">Role explorer</span>}</div>
+    <div className="decision-intro"><div className="decision-progress"><span className="progress-ticks" aria-hidden="true">{[1,2,3].map(n=><i key={n} className={n <= (domain?3:sector?2:1)?"filled":""}/>)}</span><span>Step {domain?3:sector?2:1} of 3</span></div>
+      <h1 id="decision-title">{roleId ? "Role task map" : domain ? "Find a role" : sector ? "Choose a department" : "Explore an industry"}</h1>
+      {!sector && <p>Find out what different roles do day to day.</p>}{domain && <p>Select a role to open its work map.</p>}</div>
+    {!sector ? <section className="choices-section" aria-label="Loading industries"><div className="choices-toolbar"><span className="choice-count" role="status">Loading information…</span></div><ul className="industry-choices industry-skeleton">{Array.from({length:6},(_,i)=><li key={i} aria-hidden="true"><div><span className="skeleton-art"/><span className="industry-caption"><i/><i/></span></div></li>)}</ul></section> : <DataSkeleton label="Loading catalogue records" split={!!roleId}/>}
   </main>}><CatalogueContent trail={trail} sampleRequested={sampleRequested} node={node}/></Suspense>;
 }
 

@@ -82,13 +82,12 @@ body:has(.site-content .intel),body:has(.site-content .role-page) {background:va
 .research-page .compare-pair section {border-color:var(--report-rule);padding:14px;background:white}
 .research-page .saved-list {border-color:var(--report-rule);border-radius:5px}
 
-.site-content .auth-page {max-width:1000px;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+.site-content .auth-page {width:100%;max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .site-content .auth-page>aside {background:var(--report-ink);border-top:4px solid #83ae9e}
 .site-content .auth-page>section {border-color:var(--report-rule);border-top:4px solid var(--report-green)}
 .auth-page>aside h2 {margin:0 0 16px}
 .auth-page form input[name=otp] {font-size:21px;letter-spacing:.2em;font-variant-numeric:tabular-nums}
 .auth-page form button[type=submit],.auth-page form button:not([type]) {min-height:42px}
-.site-content .auth-page {max-width:1080px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .site-content .auth-page>aside {padding:clamp(24px,3vw,48px);min-height:360px}
 .site-content .auth-page>aside p {max-width:44ch;color:#d5e1e3;font-size:17px}
 .site-content .auth-page>section {padding:clamp(24px,3vw,48px)}
@@ -127,7 +126,7 @@ body:has(.site-content .auth-page) .auth-page>aside p {margin-left:auto}
 
 /* Override the global `main { max-width }` rule for the full-width auth route. */
 .site-content:has(> .auth-page) {width:100%;max-width:none;padding-inline:0}
-.site-content > .auth-page {display:grid;align-self:stretch;flex:1 1 auto;width:100vw;max-width:none;margin:0 0 0 calc(50% - 50vw);box-sizing:border-box}
+.site-content > .auth-page {display:grid;align-self:stretch;flex:1 1 auto;width:100%;max-width:none;margin:0;box-sizing:border-box}
 
 /* The research desk uses a dark navigation frame and light working surfaces. */
 :root {
@@ -252,6 +251,18 @@ details[open] .index-indicator::after {content:"−"}
 .setup-progress {height:4px;background:#d6e1df;overflow:hidden;margin:8px 0 20px}
 .setup-progress>div {height:100%;background:#286547;transition:transform .22s ease}
 .profile-matches {background:white;border:1px solid var(--desk-edge);padding:20px;margin-block:16px}
+.profile-matches {padding-top:10px}
+.industry-skeleton li>div {width:100%;border:1px solid #cbd6ce;background:white}
+.industry-skeleton .skeleton-art {display:block;aspect-ratio:360/190;background:#e5ebeb}
+.industry-skeleton .industry-caption {display:flex;justify-content:space-between;padding:18px}
+.industry-skeleton i {display:block;width:58%;height:16px;background:#d7dfdf}
+.industry-skeleton i:last-child {width:28px;height:28px;border-radius:50%}
+.otp-slots {display:flex;gap:6px;max-width:520px;margin-top:8px}
+.otp-slot {display:grid;place-items:center;flex:1;min-width:0;height:52px;border:1px solid #91a8a0;border-radius:4px;background:white;font:600 20px 'IBM Plex Sans',sans-serif}
+.otp-slot[data-active=true] {outline:2px solid var(--report-green);outline-offset:1px}
+.otp-slot i {width:1px;height:22px;background:currentColor;animation:skeleton-pulse .7s infinite alternate}
+.profile-actions {display:flex;align-items:center;justify-content:space-between;gap:16px}
+@media(prefers-reduced-motion:no-preference){.industry-skeleton .skeleton-art,.industry-skeleton i{animation:skeleton-pulse 1.25s ease-in-out infinite alternate}}
 .profile-matches ul {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));list-style:none;gap:20px;padding:0}
 .profile-matches li {display:grid;gap:6px;border-top:2px solid var(--desk-blue);padding-block:10px}
 @media(prefers-reduced-motion:no-preference) {
@@ -261,8 +272,6 @@ details[open] .index-indicator::after {content:"−"}
 }
 
 /* Last-resort route-scoped sizing: auth must not inherit the global content rail. */
-#page-content:has(> .auth-page) {width:100vw !important;max-width:none !important;padding-inline:0 !important;margin-inline:0 !important}
-#page-content:has(> .auth-page) > .auth-page {display:grid;align-self:stretch;flex:1 1 auto;width:100vw !important;max-width:none !important;margin-inline:0 !important}
 .loading-shell {width:min(100%,1440px);padding:20px var(--billboard-gutter)}
 .data-skeleton {display:grid;gap:12px;margin:12px 0}
 .skeleton-split {grid-template-columns:2fr 1fr}

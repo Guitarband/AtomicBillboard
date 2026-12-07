@@ -11,7 +11,7 @@ const questions = [
     {key:"role",label:"What is your role?",max:100,auto:"organization-title"},
     {key:"department",label:"Which department do you work in?",max:100},
     {key:"responsibilities",label:"What tasks take up your time?",max:500,hint:"For example, reviewing loan applications and resolving credit exceptions."}]},
-  {title:"Your research interests",fields:[
+  {title:"Your corporate interests",fields:[
     {key:"goal",label:"Which problem would you like to explore first? (optional)",max:200,hint:"For example, reducing the time to a credit decision."}]}
 ] as const;
 

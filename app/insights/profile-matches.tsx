@@ -15,12 +15,12 @@ export async function ProfileMatches({profile}:{profile:ResearchProfile}) {
     families.add(m.role.family);return true;
   }).slice(0,3);
   return <section className="profile-matches"><h2>Suggested for your work</h2>
-    <p>Workflows matched to your role, responsibilities and research interests.{data.sample && " Showing the sample catalogue."}</p>
+    <p>Workflows matched to your role, responsibilities and corporate interests.{data.sample && " Showing the sample catalogue."}</p>
     {matches.length ? <ul>{matches.map(m=>{
       const step=m.steps.find(s=>terms.some(t=>s.title.toLowerCase().includes(t))) || m.steps[0];
       return <li key={m.role.id}><strong>{m.role.title}</strong><span>{m.flow}</span>
         <Link href={roleUrl(m.role,data.sample)+(step.mapNodeId?"&node="+encodeURIComponent(step.mapNodeId):"")}>{step.title} →</Link></li>;
     })}</ul> : <p>No matching workflows yet. Try a more specific task in your profile.</p>}
-    <Link href="/onboarding?edit=1">Update research interests</Link>
+    <Link href="/profile/interests">Update corporate interests</Link>
   </section>;
 }

@@ -2,16 +2,18 @@
 
 import { useState, type FormEvent } from "react";
 import { authClient } from "../../lib/auth-client";
+import { InputOTP } from "../ui/input-otp";
 
 export default function Account() {
   const {data:session,isPending} = authClient.useSession();
   const [email,setEmail] = useState("");
   const [sent,setSent] = useState(false);
+  const [otp,setOtp] = useState("");
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState("");
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const otp = String(new FormData(event.currentTarget).get("otp") || "").trim().toUpperCase();
+    const code = otp.trim().toUpperCase();
     const address = email.trim().toLowerCase();
     setBusy(true);
     setMessage("");
@@ -22,7 +24,7 @@ export default function Account() {
         setEmail(address);
         setSent(true);
       } else {
-        const result = await authClient.signIn.emailOtp({email:address,otp});
+        const result = await authClient.signIn.emailOtp({email:address,otp:code});
         if (result.error) {setMessage("This code could not be verified. Check it or request a new one.");return;}
         const next = new URLSearchParams(location.search).get("next") || "/dashboard";
         location.assign("/onboarding?"+new URLSearchParams({next}));
@@ -34,14 +36,14 @@ export default function Account() {
     <section><h1>{session ? "Your account" : "Sign in"}</h1>
       {isPending ? <p role="status">Checking your session…</p> : session ? <>
         <p>{session.user.email}</p>
-        <a href="/onboarding?edit=1">Edit research profile</a>
+        <a href="/profile/interests">Edit corporate interests</a>
         <p><button onClick={async()=>{await authClient.signOut();location.assign("/")}}>Sign out</button></p>
       </> : <form key={sent ? "verify-code" : "request-code"} onSubmit={submit}>
         {sent ? <><p>We sent an eight-character code to <strong>{email}</strong>.</p>
-          <label>Verification code<input name="otp" autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} pattern="[A-Za-z0-9]{8}" maxLength={8} autoFocus required/></label></>
+          <label>Verification code<InputOTP value={otp} onChange={setOtp}/></label></>
         : <><p>Enter your email to receive a one-time code.</p>
           <label>Email address<input name="email" type="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} required/></label></>}
-        <button disabled={busy}>{busy ? "Please wait…" : sent ? "Verify and continue" : "Email me a code"}</button>
+        <button disabled={busy || (sent && otp.length!==8)}>{busy ? "Please wait…" : sent ? "Verify and continue" : "Email me a code"}</button>
         {sent && <button type="button" className="link" disabled={busy} onClick={()=>{setSent(false);setMessage("")}}>Change email or request a new code</button>}
       </form>}
       {message && <p role="alert">{message}</p>}

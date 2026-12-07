@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 async function HeaderAccount() {
   const session = await researchSession();
   const profile = session ? await researchProfile(session.user.id) : undefined;
-  const account = session ? {name:profile?.name || session.user.name, email:session.user.email, image:session.user.image || null, company:profile?.company || null} : null;
+  const account = session ? {name:profile?.name || session.user.name, email:session.user.email, image:session.user.image || null, company:profile?.company || null, role:profile?.role || null, department:profile?.department || null, interests:profile?.goal || null, createdAt:session.user.createdAt.toISOString()} : null;
   return account ? <AccountMenu account={account}/> : <Link className="site-account" href="/account">Sign in</Link>;
 }
 

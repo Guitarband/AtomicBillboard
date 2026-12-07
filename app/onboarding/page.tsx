@@ -11,13 +11,13 @@ function returnPath(value: unknown) {
   } catch {return "/dashboard";}
 }
 
-export default async function Onboarding({searchParams}: {searchParams:Promise<{next?:string;edit?:string}>}) {
+export default async function Onboarding({searchParams}: {searchParams:Promise<{next?:string}>}) {
   const query = await searchParams;
   const next = returnPath(query.next);
   const session = await researchSession();
   if (!session?.user.emailVerified) redirect("/account");
   const profile = await researchProfile(session.user.id);
-  if (profile?.company && profile.responsibilities && query.edit !== "1") redirect(next);
+  if (profile?.company && profile.responsibilities) redirect(next);
 
   return <div className="auth-page" role="main"><aside><h2>Research profile</h2><p>Billboard uses your role and function to prioritise relevant catalogue results.</p></aside>
     <section><h1>{profile ? "Edit your profile" : "Tell us about your work"}</h1>

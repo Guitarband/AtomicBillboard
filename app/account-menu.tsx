@@ -3,7 +3,7 @@ import { useState } from "react";
 import { authClient } from "../lib/auth-client";
 import { Dialog, DialogContent } from "./ui/account-controls";
 
-export type AccountSummary = {name:string; email:string; company:string|null; image:string|null};
+export type AccountSummary = {name:string; email:string; company:string|null; role:string|null; department:string|null; interests:string|null; createdAt:string; image:string|null};
 export function AccountMenu({account}:{account:AccountSummary}) {
   const [busy,setBusy]=useState(false);
   const [failed,setFailed]=useState(false);
@@ -26,13 +26,17 @@ export function AccountMenu({account}:{account:AccountSummary}) {
     <header className="profile-identity">
       <span className="profile-portrait" aria-hidden="true">{portrait(72)}</span>
       <div><Dialog.Description>Your Billboard account</Dialog.Description>
-      <Dialog.Title>{account.name || "Your profile"}</Dialog.Title></div>
+      <Dialog.Title>{account.name || "Your profile"}</Dialog.Title><p>{[account.role,account.company].filter(Boolean).join(" · ")}</p></div>
     </header>
     <dl className="profile-record">
       <div><dt>Email</dt><dd>{account.email}</dd></div>
       <div><dt>Company</dt><dd>{account.company || "Profile setup pending"}</dd></div>
+      <div><dt>Role</dt><dd>{account.role || "Not provided"}</dd></div>
+      <div><dt>Department</dt><dd>{account.department || "Not provided"}</dd></div>
+      <div><dt>Corporate interests</dt><dd>{account.interests || "Not selected yet"}</dd></div>
+      <div><dt>Member since</dt><dd>{new Date(account.createdAt).toLocaleDateString(undefined,{month:"long",year:"numeric"})}</dd></div>
     </dl>
-    <footer className="profile-actions"><button onClick={signOut} disabled={busy}>{busy?"Signing out…":"Sign out"}</button></footer>
+    <footer className="profile-actions"><a href="/profile/interests">Edit interests</a><button onClick={signOut} disabled={busy}>{busy?"Signing out…":"Sign out"}</button></footer>
     {failed && <p role="alert">Could not sign out. Try again.</p>}
   </DialogContent></Dialog.Root>;
 }

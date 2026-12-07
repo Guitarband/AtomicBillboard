@@ -155,7 +155,7 @@ body {display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .landing-index .department-ranking h2 {font-size:17px}
 @media(max-width:720px){.landing-brief {grid-template-columns:1fr}}
 
-.auth-page {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:920px;margin:clamp(20px,5vw,72px) auto;padding-inline:16px}
+.auth-page {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;max-width:none;margin:0;padding:0}
 .auth-page>aside,.auth-page>section {padding:clamp(20px,4vw,48px)}
 .auth-page>aside {background:#172f48;color:white;border-radius:6px 0 0 6px}
 .auth-page>aside h2 {font:normal 36px Georgia,serif}
