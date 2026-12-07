@@ -114,13 +114,15 @@ body:has(.site-content .auth-page) .auth-page>aside {background:white;color:#202
 body:has(.site-content .auth-page) .auth-page>aside p {color:#202724}
 body:has(.site-content .auth-page) .auth-page>aside h2 {font-size:clamp(28px,3.2vw,44px)}
 body:has(.site-content .auth-page) .auth-page>aside p {font-size:clamp(16px,1.25vw,18px);line-height:1.5}
-body:has(.site-content .auth-page) .auth-page>section {align-items:flex-end;text-align:right}
+body:has(.site-content .auth-page) .auth-page>section {align-items:flex-start;text-align:left}
 body:has(.site-content .auth-page) .auth-page>section form {width:min(100%,520px)}
 body:has(.site-content .auth-page) .auth-page>section h1 {font-size:clamp(30px,3.2vw,46px)}
 body:has(.site-content .auth-page) .auth-page>section p,
 body:has(.site-content .auth-page) .auth-page>section label {font-size:clamp(15px,1.15vw,17px)}
-body:has(.site-content .auth-page) .auth-page input {font-size:clamp(15px,1.15vw,17px);padding:11px;text-align:right}
+body:has(.site-content .auth-page) .auth-page input {font-size:clamp(15px,1.15vw,17px);padding:11px;text-align:left}
 body:has(.site-content .auth-page) .auth-page button {font-size:clamp(14px,1.05vw,16px);padding:11px 18px}
+body:has(.site-content .auth-page) .auth-page>aside {align-items:flex-end;text-align:right}
+body:has(.site-content .auth-page) .auth-page>aside p {margin-left:auto}
 @media(max-width:650px){body:has(.site-content .auth-page) .auth-page {grid-template-columns:1fr}body:has(.site-content .auth-page) .auth-page>aside,body:has(.site-content .auth-page) .auth-page>section {min-height:50dvh}}
 
 /* Override the global `main { max-width }` rule for the full-width auth route. */
