@@ -15,11 +15,11 @@ const questions = [
     {key:"goal",label:"Which problem would you like to explore first? (optional)",max:200,hint:"For example, reducing the time to a credit decision."}]}
 ] as const;
 
-export function ProfileForm({profile,email,next}: {profile?:ResearchProfile;email:string;next:string}) {
+export function ProfileForm({profile,email,next,name}: {name:string;profile?:ResearchProfile;email:string;next:string}) {
   const [ready,setReady]=useState(false);
   useEffect(()=>setReady(true),[]);
   const [step,setStep]=useState(0);
-  const [values,setValues]=useState({...profile});
+  const [values,setValues]=useState({...profile,name:profile?.name || name});
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   const heading=useRef<HTMLHeadingElement>(null);

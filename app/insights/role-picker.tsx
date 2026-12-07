@@ -1,4 +1,5 @@
 "use client";
+import { BillboardSelect } from "../ui/billboard-select";
 import { useState } from "react";
 import Link from "next/link";
 import { pct } from "../../lib/intelligence/model";
@@ -63,34 +64,34 @@ export function RolePicker({
         </label>
         <label>
           Department
-          <select
+          <BillboardSelect
             value={department}
-            onChange={(e) => setDepartment(e.target.value)}
+            onValueChange={next => setDepartment(next)}
           >
             <option value="">All departments</option>
             {[...new Set(options.map((r) => r.department))].sort().map((x) => (
               <option key={x}>{x}</option>
             ))}
-          </select>
+          </BillboardSelect>
         </label>
         <label>
           Grade
-          <select value={grade} onChange={(e) => setGrade(e.target.value)}>
+          <BillboardSelect value={grade} onValueChange={next => setGrade(next)}>
             <option value="">All grades</option>
             {[...new Set(options.map((r) => r.grade).filter(Boolean))]
               .sort()
               .map((x) => (
                 <option key={x}>{x}</option>
               ))}
-          </select>
+          </BillboardSelect>
         </label>
         <label>
           Sort by
-          <select value={order} onChange={(e) => setOrder(e.target.value)}>
+          <BillboardSelect value={order} onValueChange={next => setOrder(next)}>
             {["Title", "AI score", "Step count"].map((x) => (
               <option key={x}>{x}</option>
             ))}
-          </select>
+          </BillboardSelect>
         </label>
       </div>
       <p>{list.length} matching profiles</p>

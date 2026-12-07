@@ -32,7 +32,7 @@ export function ResearchActivity({enabled}: {enabled:boolean}) {
       }
       if (account) localStorage.setItem(ownerKey,account);
       const signature=path+"?"+query;
-      if (signature!==lastView && !path.startsWith("/account") && !path.includes("password")) {
+      if (signature!==lastView && !path.startsWith("/console") && !path.startsWith("/account") && !path.includes("password")) {
         lastView=signature;
         const searchParams=new URLSearchParams(query);
         const search=(searchParams.get("q") || searchParams.get("same"))?.slice(0,300) || null;

@@ -1,4 +1,5 @@
 "use client";
+import { BillboardSelect } from "../ui/billboard-select";
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
@@ -60,6 +61,12 @@ function TaskWorkspace({ tasks, roleHref, initialNode }: ExplorerProps) {
   const details = useRef<HTMLElement>(null);
   const panel = useRef<HTMLElement>(null);
   const focusDetails = useRef(false);
+  const exits = useRef<Animation[]>([]);
+  function cancelExit() {
+    exits.current.forEach(animation => animation.cancel());
+    exits.current = [];
+  }
+  useEffect(() => cancelExit, []);
   const drag = useRef<{ id: string; x: number; y: number; offsetX: number; offsetY: number; moved: boolean } | null>(null);
   const skipClick = useRef(false);
   const path = useMemo(() => selectedId === null ? [] : findTaskPath(tasks, selectedId), [tasks, selectedId]);
@@ -88,6 +95,7 @@ function TaskWorkspace({ tasks, roleHref, initialNode }: ExplorerProps) {
   useEffect(() => {
     let pendingFocus = 0;
     function restore() {
+      cancelExit();
       cancelAnimationFrame(pendingFocus);
       const node = new URLSearchParams(window.location.search).get("node");
       const trail = node ? findTaskPath(tasks, node) : [];
@@ -102,6 +110,7 @@ function TaskWorkspace({ tasks, roleHref, initialNode }: ExplorerProps) {
     return () => { cancelAnimationFrame(pendingFocus); window.removeEventListener("popstate", restore); };
   }, [tasks, initialNode]);
   function select(node: string | null) {
+    cancelExit();
     const href = node ? selectionHref(roleHref, node) : roleHref;
     if (location.pathname + location.search !== href) history.pushState(null, "", href);
     setMissing(false);
@@ -128,6 +137,35 @@ function TaskWorkspace({ tasks, roleHref, initialNode }: ExplorerProps) {
       return;
     }
     select(task.id);
+    if (mode === "map" && expanded.has(task.id) && svg.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const depths = new Map<string, number>();
+      function visit(parent: Task, depth: number) {
+        for (const child of parent.children ?? []) {
+          depths.set(child.id,depth);
+          if (expanded.has(child.id)) visit(child,depth+1);
+        }
+      }
+      visit(task,1);
+      const deepest = Math.max(0,...depths.values());
+      const animations: Animation[] = [];
+      for (const element of svg.current.querySelectorAll<SVGElement>("[data-exit-node]")) {
+        const depth = depths.get(element.dataset.exitNode!);
+        if (depth === undefined) continue;
+        animations.push(element.animate([{opacity:1},{opacity:0}], {
+          duration:120, delay:(deepest-depth)*130, easing:"ease-in", fill:"forwards"
+        }));
+      }
+      if (animations.length) {
+        exits.current = animations;
+        void Promise.all(animations.map(animation => animation.finished)).then(() => {
+          if (exits.current !== animations) return;
+          exits.current = [];
+          setExpanded(previous => {const next=new Set(previous);next.delete(task.id);return next;});
+          setPositions({});
+        }).catch(() => { /* Another interaction cancelled the exit. */ });
+        return;
+      }
+    }
     setExpanded(previous => {
       const next = new Set(previous);
       if (next.has(task.id)) next.delete(task.id);
@@ -186,7 +224,7 @@ function TaskWorkspace({ tasks, roleHref, initialNode }: ExplorerProps) {
       <div className="map-toolbar">
         <div className="view-switch" role="group" aria-label="Task view">
           <button type="button" aria-pressed={mode === "map"} onClick={() => setMode("map")}><ViewIcon />Map</button>
-          <button type="button" aria-pressed={mode === "list"} onClick={() => setMode("list")}><ViewIcon outline />Outline</button>
+          <button type="button" aria-pressed={mode === "list"} onClick={() => {cancelExit();setMode("list");}}><ViewIcon outline />Outline</button>
         </div>
         <div className="map-actions">
           {mode === "map" && <>
@@ -200,16 +238,16 @@ function TaskWorkspace({ tasks, roleHref, initialNode }: ExplorerProps) {
       {mode === "list" ? <div className="accessible-list">
         <TaskList items={tasks} expanded={expanded} selectedId={selectedId} onSelect={chooseFromOutline} onToggle={toggle} />
       </div> : <>
-        <label className="branch-picker">Task branch<select value={root.id} onChange={event => {
-          const task = tasks.find(item=>item.id === event.target.value)!;
+        <label className="branch-picker">Task branch<BillboardSelect value={root.id} onValueChange={next => {
+          const task = tasks.find(item=>item.id === next)!;
           select(task.id); setExpanded(new Set([task.id])); setPositions({});setZoom(1);
-        }}>{tasks.map((task,index)=><option key={task.id} value={task.id}>{index+1}. {task.title}</option>)}</select></label>
+        }}>{tasks.map((task,index)=><option key={task.id} value={task.id}>{index+1}. {task.title}</option>)}</BillboardSelect></label>
         <div className="map-canvas" key={root.id}>
           <svg ref={svg} style={{width:width*zoom,height:height*zoom}} viewBox={`${frame.x - width / 2} ${frame.y - height / 2} ${width} ${height}`} role="group" aria-label="Interactive task map">
             <g aria-hidden="true">{graph.map(node => {
               const parent = node.parentId && coords.get(node.parentId);
               const child = coords.get(node.task.id)!;
-              return parent && <path key={node.task.id} pathLength="1" fill="none" d={`M${parent.x+101} ${parent.y} C${(parent.x+child.x)/2} ${parent.y} ${(parent.x+child.x)/2} ${child.y} ${child.x-101} ${child.y}`}
+              return parent && <path key={node.task.id} data-exit-node={node.task.id} pathLength="1" fill="none" d={`M${parent.x+101} ${parent.y} C${(parent.x+child.x)/2} ${parent.y} ${(parent.x+child.x)/2} ${child.y} ${child.x-101} ${child.y}`}
                 className={`task-connection${path.some(step => step.id === node.task.id) ? " on-path" : ""}`} />;
             })}</g>
             {graph.map(({ task, depth, radius }) => {
@@ -217,7 +255,7 @@ function TaskWorkspace({ tasks, roleHref, initialNode }: ExplorerProps) {
               const count = task.children?.length ?? 0;
               const active = task.id === selectedId;
 
-              return <g key={task.id} className={`task-node task-depth-${depth}${active ? " is-selected" : ""}`} transform={`translate(${position.x} ${position.y})`}
+              return <g key={task.id} data-exit-node={task.id} className={`task-node task-depth-${depth}${active ? " is-selected" : ""}`} transform={`translate(${position.x} ${position.y})`}
                 role="button" tabIndex={0} aria-label={`${task.title}, ${levelNames[task.level]}`} aria-controls="task-details"
                 aria-expanded={count ? expanded.has(task.id) : undefined} aria-pressed={active}
                 onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggle(task); } }}

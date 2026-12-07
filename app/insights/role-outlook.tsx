@@ -1,4 +1,5 @@
 "use client";
+import { BillboardSelect } from "../ui/billboard-select";
 
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -50,7 +51,7 @@ export function RoleOutlook({ storageKey, total, candidates, protectedCount }: {
         </form></details>
       </section>
       <section><h3>Future scenario</h3>
-        <label>Planning horizon<select value={years} onChange={e => setYears(Number(e.target.value))}>{[1,3,5].map(y => <option key={y} value={y}>{y} {y === 1 ? "year" : "years"}</option>)}</select></label>
+        <label>Planning horizon<BillboardSelect value={years} onValueChange={next => setYears(Number(next))}>{[1,3,5].map(y => <option key={y} value={y}>{y} {y === 1 ? "year" : "years"}</option>)}</BillboardSelect></label>
         <label>Candidate steps using AI by {now.getFullYear()+years}: {coverage}%<input type="range" min="0" max="100" step="5" value={coverage} onChange={e=>setCoverage(Number(e.target.value))}/></label>
         <p aria-live="polite"><strong>{projected} of {total} steps</strong> could use AI under this assumption, based on {candidates} assistance candidates. {protectedCount} steps retain a protected human responsibility.</p>
         <p>Each step counts equally. Estimating job replacement would also require evidence about hours, accountability and staffing decisions.</p>

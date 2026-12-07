@@ -7,3 +7,9 @@
 5. Use an inbox you control on an approved work domain. Request a code, verify it, complete the research profile and return to the planner. Submit another code request, confirm it delivers, and verify the previous code no longer grants access.
 
 `OTP_TEST_MAIL_URL` is reserved for local development. It accepts a loopback HTTP mailbox at `http://127.0.0.1:<port>/mail`. Production uses the selected provider.
+
+## Admin console
+
+Open `/console` with a verified account whose application-level `User.role` is `admin`. Organisation membership roles do not grant console access. Console pages and server actions check the role in the database.
+
+Problem Planner ranks catalogue terms locally. Only the optional console interest analysis needs an OpenAI project API key. Set `OPENAI_API_KEY` in the server environment and optionally `OPENAI_MODEL` (default `gpt-4.1-mini`), then redeploy. Generate or refresh to submit aggregate topic counts. Viewing a saved analysis uses the existing database audit record. Email actions send through the configured transactional provider and require the recipient confirmation and exact phrase.

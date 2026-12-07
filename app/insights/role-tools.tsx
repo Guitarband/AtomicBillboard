@@ -1,4 +1,5 @@
 "use client";
+import { BillboardSelect } from "../ui/billboard-select";
 import { useState } from "react";
 import {
   average,
@@ -27,16 +28,16 @@ function Filter({
   return (
     <label>
       {name}
-      <select
+      <BillboardSelect
         aria-label={name}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onValueChange={next => onChange(next)}
       >
         <option value="">All</option>
         {options.map((x) => (
           <option key={x}>{x}</option>
         ))}
-      </select>
+      </BillboardSelect>
     </label>
   );
 }
@@ -180,10 +181,10 @@ export function RoleTools({
   const workflow = (
     <label>
       Workflow
-      <select
+      <BillboardSelect
         aria-label="Workflow"
         value={activeFlow}
-        onChange={(e) => setFlow(e.target.value)}
+        onValueChange={next => setFlow(next)}
       >
         {view !== "impact" && <option value="">All workflows</option>}
         {flows.map(([id, title]) => (
@@ -191,7 +192,7 @@ export function RoleTools({
             {title}
           </option>
         ))}
-      </select>
+      </BillboardSelect>
     </label>
   );
   if (view === "pay") return <Salary role={role} />;
@@ -320,14 +321,14 @@ export function RoleTools({
         {workflow}
         <label>
           Score weighting
-          <select
+          <BillboardSelect
             aria-label="Score weighting"
             value={weighted ? "time" : "equal"}
-            onChange={(e) => weight(e.target.value === "time")}
+            onValueChange={next => weight(next === "time")}
           >
             <option value="equal">Equal weight per step</option>
             <option value="time">Estimated active time</option>
-          </select>
+          </BillboardSelect>
         </label>
       </div>
       <Stats
@@ -396,15 +397,15 @@ export function RoleTools({
         />
         <label>
           Sort steps
-          <select
+          <BillboardSelect
             aria-label="Sort steps"
             value={order}
-            onChange={(e) => sort(e.target.value)}
+            onValueChange={next => sort(next)}
           >
             {["Workflow order", "Highest score", "Longest time"].map((x) => (
               <option key={x}>{x}</option>
             ))}
-          </select>
+          </BillboardSelect>
         </label>
       </div></details>
       <div className="line">

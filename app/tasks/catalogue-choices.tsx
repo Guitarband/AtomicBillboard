@@ -1,4 +1,5 @@
 "use client";
+import { BillboardSelect } from "../ui/billboard-select";
 
 import Link, { useLinkStatus } from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -60,7 +61,7 @@ function RoleFinder({ options }: {options: Option[]}) {
   const pages = Math.ceil(matches.length/6);
   return <section className="role-finder" aria-labelledby="decision-title">
     <div className="family-filters"><label>Search role families<input type="search" value={query} placeholder="Family or role title" onChange={e=>{setQuery(e.target.value);setPage(0)}}/></label>
-      <label>Job grade<select value={grade} onChange={e=>{setGrade(e.target.value);setPage(0)}}><option value="">All grades</option>{grades.map(g=><option key={g}>{g}</option>)}</select></label></div>
+      <label>Job grade<BillboardSelect value={grade} onValueChange={next =>{setGrade(next);setPage(0)}}><option value="">All grades</option>{grades.map(g=><option key={g}>{g}</option>)}</BillboardSelect></label></div>
     <p role="status">{matches.length} role {matches.length===1?"family":"families"} · {matches.reduce((n,g)=>n+g.visible.length,0)} matching profiles</p>
     <div className="family-shelf">{matches.slice(page*6,page*6+6).map(({family,profiles,visible})=><details key={family} name="role-families" className="family-entry">
       <summary>{family}<small>{visible.length} {visible.length===1?"profile":"profiles"}</small></summary>

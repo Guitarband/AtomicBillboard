@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { DataSkeleton } from "./data-skeleton";
 import { bookmark, canonicalRef } from "../lib/catalogue/bookmark";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -48,6 +50,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   if (roleId && (canonicalRef(roleId) !== roleId || (node && canonicalRef(node) !== node))) {
     redirect(catalogueHref(trail, sampleRequested) + (node ? "&node="+canonicalRef(node) : ""));
   }
+  return <Suspense key={catalogueHref(trail,sampleRequested)} fallback={<main className="catalogue-page">
+    <SelectionTrail trail={trail} sample={sampleRequested}/>
+    <h1>{roleId ? "Role task map" : domain ? "Find a role" : sector ? "Choose a department" : "Explore an industry"}</h1>
+    <DataSkeleton label="Loading catalogue records" split={!!roleId}/>
+  </main>}><CatalogueContent trail={trail} sampleRequested={sampleRequested} node={node}/></Suspense>;
+}
+
+async function CatalogueContent({trail,sampleRequested,node}:{trail:Trail;sampleRequested:boolean;node?:string}) {
+  const {sector,domain,role:roleId}=trail;
   const { view, sample, offline } = await browseCatalogue(trail, sampleRequested);
   if (view.kind === "missing") return <SelectionMessage sample={sample} />;
   if (view.kind === "unavailable") return <main className="catalogue-page catalogue-message">
@@ -91,7 +102,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
         </div>
         <nav className="role-tools" aria-label="Role research tools">{[["workload","Compare workload"],["scores","AI exposure & outlook"],["impact","Model adoption"],["pay","Compare salaries"]].map(([id,label])=>
           <Link key={id} href={"/insights/"+id+"?"+new URLSearchParams({role:roleId!,...(sample?{sample:"1"}:{})})}>{label} ↗</Link>)}<SaveButton href={signature} kind="role"/></nav>
-        <TaskExplorer key={signature} initialNode={typeof params.node === "string" ? params.node : undefined} roleHref={signature} tasks={roleTaskTree(role, bookmark)} />
+        <TaskExplorer key={signature} initialNode={node} roleHref={signature} tasks={roleTaskTree(role, bookmark)} />
       </>}
     </StepFrame>
   </main>;

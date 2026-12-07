@@ -1,4 +1,5 @@
 "use client";
+import { BillboardSelect } from "../ui/billboard-select";
 import { useState } from "react";
 import type { Profile } from "../../lib/intelligence/model";
 import { exportTable } from "./csv";
@@ -60,13 +61,13 @@ export function Salary({ role }: { role: Profile }) {
       <div className="filters">
         <label>
           Occupation proxy
-          <select value={index} onChange={(e) => select(+e.target.value)}>
+          <BillboardSelect value={index} onValueChange={next => select(+next)}>
             {proxies.map((p, i) => (
               <option key={p.name} value={i}>
                 {p.name}
               </option>
             ))}
-          </select>
+          </BillboardSelect>
         </label>
         <label>
           Grade multiplier (%)

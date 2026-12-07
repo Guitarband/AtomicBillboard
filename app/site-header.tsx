@@ -1,6 +1,6 @@
 "use client";
 
-import { AccountMenu, type AccountSummary } from "./account-menu";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -12,7 +12,7 @@ const sections = [
   { href: "/workspace", label: "Workspace" },
 ];
 
-export function SiteHeader({account}:{account:AccountSummary|null}) {
+export function SiteHeader({account}:{account:ReactNode}) {
   const pathname = usePathname();
 
   return <header className="site-header"><div className="site-header-inner">
@@ -23,7 +23,7 @@ export function SiteHeader({account}:{account:AccountSummary|null}) {
     <nav className="site-nav" aria-label="Main navigation">
       <Suspense fallback={<SectionLinks pathname={pathname}/> }><CurrentSectionLinks/></Suspense>
     </nav>
-    {account ? <AccountMenu account={account}/> : <Link className="site-account" href="/account" aria-current={pathname === "/account" ? "page" : undefined}>Sign in</Link>}
+    {account}
   </div></header>;
 }
 

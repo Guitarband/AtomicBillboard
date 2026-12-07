@@ -1,3 +1,4 @@
+import { BillboardSelect } from "../ui/billboard-select";
 import { canonicalRef } from "../../lib/catalogue/bookmark";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -64,8 +65,8 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
     <h1>Compare grades</h1><p>{family} · {domain}</p>
     {choices.length >= 2 && <form className="compare-form" action="/compare">
       {Object.entries({sector,domain,family,...(sample ? {sample:"1"} : {})}).map(([k,v])=><input key={k} type="hidden" name={k} value={v}/>)}
-      {[left,right].map((id,i)=><label key={i}>Profile {i+1}<select name={i ? "right" : "left"} defaultValue={id}>
-        {choices.map(c=><option key={c.value} value={c.value}>{c.title} · {c.grade || "Grade unrecorded"}</option>)}</select></label>)}
+      {[left,right].map((id,i)=><label key={i}>Profile {i+1}<BillboardSelect name={i ? "right" : "left"} defaultValue={id}>
+        {choices.map(c=><option key={c.value} value={c.value}>{c.title} · {c.grade || "Grade unrecorded"}</option>)}</BillboardSelect></label>)}
       <button type="submit">Compare</button></form>}
     {roles.length !== 2 ? <p role="status">{left && left === right ? "Select two different profiles." : "Two profiles from this family are required and must be available."}</p> : <>
       <div className="compare-pair">{roles.map((role,i)=><section key={role.rolePackageId}>

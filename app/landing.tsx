@@ -2,7 +2,7 @@ import { OpportunityIndex } from "./opportunity-index";
 import Link from "next/link";
 import { LeadingDepartments } from "./insights/coverage";
 import { Suspense } from "react";
-import { LoadingSignal } from "./loading-signal";
+import { DataSkeleton } from "./data-skeleton";
 import "./insights/intelligence.css";
 
 export function Landing() {
@@ -32,7 +32,7 @@ export function Landing() {
       </ol>
     </section>
     <section className="landing-index landing-section"><h2>Explore by business function</h2>
-      <Suspense fallback={<LoadingSignal label="Loading departments"/>}><LeadingDepartments/></Suspense>
+      <Suspense fallback={<DataSkeleton label="Loading departments"/>}><LeadingDepartments/></Suspense>
       <Link href="/?explore=1">Browse all industries and roles →</Link>
     </section>
     <section className="landing-section landing-tools" aria-labelledby="tools-title">
@@ -47,7 +47,7 @@ export function Landing() {
       <h2 id="method-title">What the data can tell you</h2>
       <details><summary>How does Billboard find workflows?</summary><p>Problem Planner matches terms in your brief against catalogue roles, departments, workflows and step titles. Suggested topics expand the search with related terms.</p></details>
       <details><summary>How should I read an AI propensity score?</summary><p>It’s an indicative estimate of where AI may assist. Check the recorded controls and validate any projected gains with a pilot.</p></details>
-      <details><summary>What can I do before signing in?</summary><p>Browse roles and vendors, compare departments and preview one matched workflow. Sign in with an eligible work or school email for full planner results and adoption modelling.</p></details>
+      <details><summary>What can I do before signing in?</summary><p>Browse roles and vendors, compare departments and preview one matched workflow. Sign in with an eligible organisation email for full planner results and adoption modelling.</p></details>
     </section>
   </main>;
 }

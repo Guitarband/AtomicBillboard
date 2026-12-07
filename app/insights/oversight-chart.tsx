@@ -1,4 +1,5 @@
 "use client";
+import { BillboardSelect } from "../ui/billboard-select";
 
 import type { DepartmentSummary } from "../../lib/intelligence/portfolio";
 
@@ -16,10 +17,10 @@ export function OversightChart({departments,selected,onSelect}: {
   return <section className="oversight-panel"><h2>Opportunity and oversight</h2>
     <p>Bubble size reflects atomic step count. Select a department to inspect its profile.</p>
     {points.length ? <>
-      <label>Department in chart<select value={focus?.id ?? ""} onChange={event=>onSelect(event.target.value)}>
+      <label>Department in chart<BillboardSelect value={focus?.id ?? ""} onValueChange={next =>onSelect(next)}>
         <option value="">All departments</option>
         {points.map(d=><option key={d.id} value={d.id}>{d.name} · {d.area}</option>)}
-      </select></label>
+      </BillboardSelect></label>
       <div className="axis-label">Protected steps (%)</div>
       <div className="bubble-chart">
         {ticks(yMax).map(value=><div key={value} className="bubble-gridline" style={{bottom:100*value/yMax+"%"}} aria-hidden="true"><span>{value}</span></div>)}

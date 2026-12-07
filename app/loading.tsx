@@ -1,4 +1,4 @@
-import { LoadingSignal } from "./loading-signal";
+import { DataSkeleton } from "./data-skeleton";
 export default function Loading() {
-  return <main className="route-loading"><LoadingSignal label="Loading page"/></main>;
+  return <main className="loading-shell"><DataSkeleton label="Loading page content" split/></main>;
 }

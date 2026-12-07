@@ -1,3 +1,4 @@
+import { BillboardSelect } from "../ui/billboard-select";
 import type { ResearchProfile } from "../../lib/research-profile";
 import { ResearchSearch } from "./research-search";
 import Link from "next/link";
@@ -243,10 +244,10 @@ export function Patterns({ roles, params, sample }: Props) {
         {outcomes && selected && (
           <label>
             Match role
-            <select name="match" defaultValue={params.match || ""}>
+            <BillboardSelect name="match" defaultValue={params.match || ""}>
               <option value="">All roles</option>
               <option value="1">{selected.title}</option>
-            </select>
+            </BillboardSelect>
           </label>
         )}
         {sample && <input name="sample" type="hidden" value="1" />}
@@ -257,16 +258,16 @@ export function Patterns({ roles, params, sample }: Props) {
         </label>
         <label>
           Department
-          <select name="department" defaultValue={params.department}>
+          <BillboardSelect name="department" defaultValue={params.department}>
             <option value="">All departments</option>
             {departments.map((d) => (
               <option key={d}>{d}</option>
             ))}
-          </select>
+          </BillboardSelect>
         </label>
-        {!outcomes && <label>Sort by<select name="order" defaultValue={order || ""}>
+        {!outcomes && <label>Sort by<BillboardSelect name="order" defaultValue={order || ""}>
           <option value="">Most role families</option><option value="minimum">Highest minimum AI score</option><option value="spread">Widest AI score range</option>
-        </select></label>}
+        </BillboardSelect></label>}
       </ResearchSearch>
       {outcomes ? (
         <>

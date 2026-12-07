@@ -1,6 +1,6 @@
 "use client";
 
-import { LoadingSignal } from "../loading-signal";
+import { DataSkeleton } from "../data-skeleton";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { resolveShortlist } from "./resolve";
@@ -72,7 +72,7 @@ export function SavedList({ preview = false }: { preview?: boolean } = {}) {
   if (!list.length) return preview ? null : <p>No saved items on this device. <Link href="/?explore=1">Explore roles</Link></p>;
   const ready = result?.key === signature;
   if (preview) return <section className="shortlist-preview"><h2>Continue from your shortlist</h2>
-    {ready ? <ul>{batch.map((href,i)=>{ const row=result.rows[i]; return row ? <li key={href}><Link href={row.href}>{row.title}</Link><small>{row.context}</small></li> : <li key={href}>Saved record currently unavailable</li>; })}</ul> : <LoadingSignal label="Finding saved records"/>}
+    {ready ? <ul>{batch.map((href,i)=>{ const row=result.rows[i]; return row ? <li key={href}><Link href={row.href}>{row.title}</Link><small>{row.context}</small></li> : <li key={href}>Saved record currently unavailable</li>; })}</ul> : <DataSkeleton label="Finding saved records"/>}
     <Link href="/shortlist">Open shortlist ({list.length}) →</Link></section>;
   return <><p>{list.length} saved on this device</p><ul className="saved-list">{batch.map((href,i) => {
     const item = ready && result.rows[i];

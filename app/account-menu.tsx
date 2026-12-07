@@ -16,13 +16,23 @@ export function AccountMenu({account}:{account:AccountSummary}) {
       location.assign("/");
     } catch {setBusy(false);setFailed(true);}
   }
-  return <Dialog.Root><Dialog.Trigger className="avatar-trigger" aria-label="Open your account">
-    {account.image && !broken ? <img src={account.image} alt="" width={36} height={36} referrerPolicy="no-referrer" onError={()=>setBroken(true)}/> : (account.name || account.email).slice(0,1).toUpperCase()}
-  </Dialog.Trigger><DialogContent><Dialog.Title>Your account</Dialog.Title>
-    <Dialog.Description>Signed in to Atomic Billboard</Dialog.Description>
-    <dl>{[["Name",account.name],["Email",account.email],["Company",account.company]].map(([label,value])=>
-      <div key={label}><dt>{label}</dt><dd>{value || "Profile setup pending"}</dd></div>)}</dl>
-    <button onClick={signOut} disabled={busy}>{busy?"Signing out…":"Sign out"}</button>
+  function portrait(size:number) {
+    return account.image && !broken
+      ? <img src={account.image} alt="" width={size} height={size} referrerPolicy="no-referrer" onError={()=>setBroken(true)}/>
+      : (account.name || account.email).trim().slice(0,1).toUpperCase();
+  }
+  return <Dialog.Root><Dialog.Trigger className="avatar-trigger" aria-label="Open your account">{portrait(36)}</Dialog.Trigger>
+    <DialogContent>
+    <header className="profile-identity">
+      <span className="profile-portrait" aria-hidden="true">{portrait(72)}</span>
+      <div><Dialog.Description>Your Billboard account</Dialog.Description>
+      <Dialog.Title>{account.name || "Your profile"}</Dialog.Title></div>
+    </header>
+    <dl className="profile-record">
+      <div><dt>Email</dt><dd>{account.email}</dd></div>
+      <div><dt>Company</dt><dd>{account.company || "Profile setup pending"}</dd></div>
+    </dl>
+    <footer className="profile-actions"><button onClick={signOut} disabled={busy}>{busy?"Signing out…":"Sign out"}</button></footer>
     {failed && <p role="alert">Could not sign out. Try again.</p>}
   </DialogContent></Dialog.Root>;
 }

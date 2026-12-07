@@ -1,3 +1,4 @@
+import { AccountMenu } from "./account-menu";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { ResearchActivity } from "./research-activity";
@@ -16,15 +17,23 @@ export const metadata: Metadata = {
   icons: { icon: "/atomic-mark.svg" },
 };
 
-export default async function Layout({ children }: { children: React.ReactNode }) {
+async function HeaderAccount() {
   const session = await researchSession();
   const profile = session ? await researchProfile(session.user.id) : undefined;
   const account = session ? {name:profile?.name || session.user.name, email:session.user.email, image:session.user.image || null, company:profile?.company || null} : null;
+  return account ? <AccountMenu account={account}/> : <Link className="site-account" href="/account">Sign in</Link>;
+}
+
+async function Activity() {
+  return <ResearchActivity enabled={(await cookies()).get("tracking_opt_out")?.value !== "1"}/>;
+}
+
+export default function Layout({children}:{children:React.ReactNode}) {
   return <html lang="en"><body>
     <Attribution />
-    <Suspense fallback={null}><ResearchActivity enabled={(await cookies()).get("tracking_opt_out")?.value !== "1"}/></Suspense>
+    <Suspense fallback={null}><Activity/></Suspense>
     <a className="skip-content" href="#page-content">Skip to content</a>
-    <SiteHeader account={account}/>
+    <SiteHeader account={<Suspense fallback={<span className="avatar-placeholder" aria-hidden="true"/>}><HeaderAccount/></Suspense>}/>
     <div className="site-content" id="page-content" tabIndex={-1}>{children}</div>
     <footer className="site-footer"><div className="site-footer-inner">
       <Link className="footer-brand" href="/" aria-label="Atomic Billboard home"><span className="site-mark" aria-hidden="true"/>Billboard</Link>

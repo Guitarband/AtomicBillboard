@@ -1,4 +1,5 @@
 "use client";
+import { BillboardSelect } from "../ui/billboard-select";
 
 import { useMeasureChange } from "./use-measure-change";
 import { OversightChart } from "./oversight-chart";
@@ -28,14 +29,14 @@ export function Cockpit({ departments, sample }: {departments: DepartmentSummary
   const largest = scope.flatMap(d=>d.largest).sort((a,b)=>b.steps-a.steps || a.title.localeCompare(b.title) || a.id.localeCompare(b.id)).slice(0,5);
   const select = (id:string) => setSelected(old=>old===id ? "" : id);
   return <div className="cockpit">
-    <div className="cockpit-scope"><label>Industry<select value={area} onChange={e=>{setArea(e.target.value);setSelected("");setAll(false);}}>
-      <option value="">All industries</option>{[...new Set(departments.map(d=>d.area))].sort().map(a=><option key={a}>{a}</option>)}</select></label>
+    <div className="cockpit-scope"><label>Industry<BillboardSelect value={area} onValueChange={next =>{setArea(next);setSelected("");setAll(false);}}>
+      <option value="">All industries</option>{[...new Set(departments.map(d=>d.area))].sort().map(a=><option key={a}>{a}</option>)}</BillboardSelect></label>
       {focus && <button onClick={()=>setSelected("")}>Clear department</button>}</div>
     <section className="portfolio-summary"><div><h2>{focus?.name || area || "Enterprise portfolio"}</h2>
       <dl ref={summaryRef}>{Object.entries({"Role profiles":total("roles"),"Atomic steps":steps,"Strong candidates":bands[0],"Protected steps":total("protected")}).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{fmt(v)}</dd></div>)}</dl></div>
       <div className="score-dial"><svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100" strokeDasharray={(score??0)+" 100"}/></svg>
         <strong>{score===null?"—":score.toFixed(1)+"%"}</strong></div><p>Mean AI propensity across {fmt(scored)} scored steps. {fmt(steps-scored)} unscored.</p></section>
-    <section className="opportunity"><header><h2>Department opportunity map</h2><label>Rank by<select value={order} onChange={e=>setOrder(e.target.value)}><option value="steps">Atomic steps</option><option value="mean">Mean AI propensity</option></select></label></header>
+    <section className="opportunity"><header><h2>Department opportunity map</h2><label>Rank by<BillboardSelect value={order} onValueChange={next =>setOrder(next)}><option value="steps">Atomic steps</option><option value="mean">Mean AI propensity</option></BillboardSelect></label></header>
       <div className="opportunity-grid">{(all?ranked:ranked.slice(0,8)).map(d=><button key={d.id} aria-pressed={selected===d.id} onClick={()=>select(d.id)}>
         <strong>{d.name}</strong><small>{d.area}</small><span>{fmt(d.steps)} steps · {d.scored?mean(d).toFixed(1)+"% propensity":"Unscored"}</span></button>)}</div>
       {ranked.length>8 && <button className="link" onClick={()=>setAll(!all)}>{all?"Show fewer departments":"Show all "+ranked.length+" departments"}</button>}</section>

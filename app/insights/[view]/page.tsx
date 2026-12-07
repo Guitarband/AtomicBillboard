@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { DataSkeleton } from "../../data-skeleton";
 import { researchProfile, researchSession } from "../../../lib/research-profile";
 import { auth } from "../../../lib/auth";
 import { headers } from "next/headers";
@@ -35,6 +37,15 @@ export default async function Research({
     for (const key of legacyKeys) query[key] = canonicalRef(query[key]!);
     redirect(insightLink(view,query));
   }
+  return <Suspense key={insightLink(view,query)} fallback={<main className="intel research-view"><div className="tool-layout">
+    <ToolDirectory current={view} links={toolsIndex.map(([id,label])=>({id,label,href:insightLink(id,{role:query.role,sample:query.sample})}))}/>
+    <div className="tool-sheet"><header className="tool-intro"><h1>{tool[1]}</h1><p>{tool[2]}</p></header>
+      <DataSkeleton label="Loading research data" split/></div></div></main>}>
+    <ResearchContent view={view} tool={tool} query={query}/>
+  </Suspense>;
+}
+
+async function ResearchContent({view,tool,query}:{view:string;tool:(typeof toolsIndex)[number];query:Params}) {
   const restricted = ["impact", "pay", "workload"].includes(view);
   const verified = (restricted || view === "planner") && !!(await auth.api.getSession({headers: await headers()}))?.user.emailVerified;
   const signIn = "/account?" + new URLSearchParams({next: insightLink(view, query)});
