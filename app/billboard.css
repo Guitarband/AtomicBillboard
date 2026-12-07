@@ -88,10 +88,10 @@ body:has(.site-content .intel),body:has(.site-content .role-page) {background:va
 .auth-page>aside h2 {margin:0 0 16px}
 .auth-page form input[name=otp] {font-size:21px;letter-spacing:.2em;font-variant-numeric:tabular-nums}
 .auth-page form button[type=submit],.auth-page form button:not([type]) {min-height:42px}
-.site-content .auth-page {max-width:1180px;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
-.site-content .auth-page>aside {padding:clamp(28px,5vw,76px);min-height:420px}
+.site-content .auth-page {max-width:1080px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.site-content .auth-page>aside {padding:clamp(24px,3vw,48px);min-height:360px}
 .site-content .auth-page>aside p {max-width:44ch;color:#d5e1e3;font-size:17px}
-.site-content .auth-page>section {padding:clamp(28px,5vw,76px)}
+.site-content .auth-page>section {padding:clamp(24px,3vw,48px)}
 .site-content .content {padding-inline:var(--billboard-gutter)}
 .site-content .content :is(.workspace,.results) {max-width:860px}
 .site-content .content :is(.workspace section,.row) {border-color:var(--report-rule)}

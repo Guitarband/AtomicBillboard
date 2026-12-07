@@ -5,7 +5,6 @@ import { authClient } from "../../lib/auth-client";
 
 export default function Account() {
   const {data:session,isPending} = authClient.useSession();
-  const [name,setName] = useState("");
   const [email,setEmail] = useState("");
   const [sent,setSent] = useState(false);
   const [busy,setBusy] = useState(false);
@@ -18,12 +17,12 @@ export default function Account() {
     setMessage("");
     try {
       if (!sent) {
-        const result = await authClient.emailOtp.sendVerificationOtp({email:address,type:"sign-in"}, {headers:{"x-billboard-name":encodeURIComponent(name.trim())}});
+        const result = await authClient.emailOtp.sendVerificationOtp({email:address,type:"sign-in"});
         if (result.error) {setMessage(result.error.status===400 ? "Use an eligible organisation email address." : "Could not send a code. Try again shortly.");return;}
         setEmail(address);
         setSent(true);
       } else {
-        const result = await authClient.signIn.emailOtp({email:address,otp,name:name.trim()});
+        const result = await authClient.signIn.emailOtp({email:address,otp});
         if (result.error) {setMessage("This code could not be verified. Check it or request a new one.");return;}
         const next = new URLSearchParams(location.search).get("next") || "/dashboard";
         location.assign("/onboarding?"+new URLSearchParams({next}));
@@ -41,8 +40,7 @@ export default function Account() {
       </> : <form key={sent ? "verify-code" : "request-code"} onSubmit={submit}>
         {sent ? <><p>We sent an eight-character code to <strong>{email}</strong>.</p>
           <label>Verification code<input name="otp" autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} pattern="[A-Za-z0-9]{8}" maxLength={8} autoFocus required/></label></>
-        : <><p>Enter your name and email to receive a one-time code.</p>
-          <label>Your name<input name="name" autoComplete="name" value={name} maxLength={100} required pattern=".*\S.*" onChange={event=>setName(event.target.value)}/></label>
+        : <><p>Enter your email to receive a one-time code.</p>
           <label>Email address<input name="email" type="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} required/></label></>}
         <button disabled={busy}>{busy ? "Please wait…" : sent ? "Verify and continue" : "Email me a code"}</button>
         {sent && <button type="button" className="link" disabled={busy} onClick={()=>{setSent(false);setMessage("")}}>Change email or request a new code</button>}
