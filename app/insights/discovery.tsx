@@ -33,7 +33,7 @@ function uniqueRoles(
     })
     .slice(0, limit);
 }
-export function Planner({ roles, params, sample, preview, signIn, context }: Props & {preview: boolean; signIn: string; context?: ResearchProfile}) {
+export function Planner({ roles, params, sample, context }: Props & {context?: ResearchProfile}) {
   const brief = (params.q || "").trim().slice(0, 300);
   const words =
     brief
@@ -74,7 +74,7 @@ export function Planner({ roles, params, sample, preview, signIn, context }: Pro
         matchWorkflows(roles, [
           ...new Set([...words, ...(topic?.terms || [])]),
         ]).sort((a,b)=>b.rank-a.rank || relevance(b.role)-relevance(a.role)),
-        preview ? 1 : 5,
+        5,
       )
     : [];
   const editor = <>
@@ -136,7 +136,6 @@ export function Planner({ roles, params, sample, preview, signIn, context }: Pro
                 {topic?.check ||
                   "Confirm release authority and review exceptions with the workflow owner."}
               </p>
-              {preview && <p><Link href={signIn}>Sign in to see more matching workflows, step metrics and adoption modelling.</Link></p>}
               {matches.map((m,index) => {
                 const candidates = m.steps.filter(step => eligible(step)).length;
                 const protectedCount = m.steps.filter(protectedStep).length;
@@ -145,7 +144,6 @@ export function Planner({ roles, params, sample, preview, signIn, context }: Pro
                     {m.role.department} · {m.role.title}
                   </small>
                   <h3>{m.flow}</h3>
-                  {!preview && <>
                   <dl className="planner-metrics">
                     <div><dt>Atomic steps</dt><dd>{m.steps.length}</dd></div>
                     <div><dt>Assistance candidates</dt><dd>{candidates}</dd></div>
@@ -166,7 +164,7 @@ export function Planner({ roles, params, sample, preview, signIn, context }: Pro
                     })}
                   >
                     Model this workflow →
-                  </Link></>}
+                  </Link>
                 </>;
                 return index === 0 ? <article key={m.role.id} className="result lead-match"><h4>Closest workflow match</h4>{profile}</article> :
                   <details className="alternate-match" key={m.role.id}><summary>{m.flow}<strong>{m.role.title}</strong></summary>{profile}</details>;

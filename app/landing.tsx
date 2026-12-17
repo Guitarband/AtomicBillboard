@@ -28,7 +28,7 @@ export function Landing() {
       <ol>
         <li><Link href="/insights/planner">Describe the problem →</Link><p>Enter an operational goal to find related workflows and roles.</p></li>
         <li><Link href="/?explore=1">Inspect the steps →</Link><p>Open a role map and review the recorded outcomes, evidence and quality checks.</p></li>
-        <li><Link href="/insights/impact">Model the change →</Link><p>Sign in to compare adoption scenarios using case volumes, handling times and costs.</p></li>
+        <li><Link href="/insights/impact">Model the change →</Link><p>Compare adoption scenarios using case volumes, handling times and costs.</p></li>
       </ol>
     </section>
     <section className="landing-index landing-section"><h2>Explore by business function</h2>
@@ -47,7 +47,7 @@ export function Landing() {
       <h2 id="method-title">What the data can tell you</h2>
       <details><summary>How does Billboard find workflows?</summary><p>Problem Planner matches terms in your brief against catalogue roles, departments, workflows and step titles. Suggested topics expand the search with related terms.</p></details>
       <details><summary>How should I read an AI propensity score?</summary><p>It’s an indicative estimate of where AI may assist. Check the recorded controls and validate any projected gains with a pilot.</p></details>
-      <details><summary>What can I do before signing in?</summary><p>Browse roles and vendors, compare departments and preview one matched workflow. Sign in with an eligible organisation email for full planner results and adoption modelling.</p></details>
+      <details><summary>What can I do before signing in?</summary><p>Browse roles and vendors, compare departments, build a workflow plan and model adoption. Sign in to save your research to a profile.</p></details>
     </section>
   </main>;
 }

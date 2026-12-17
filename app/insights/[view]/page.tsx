@@ -1,8 +1,6 @@
 import { Suspense } from "react";
 import { DataSkeleton } from "../../data-skeleton";
 import { researchProfile, researchSession } from "../../../lib/research-profile";
-import { auth } from "../../../lib/auth";
-import { headers } from "next/headers";
 import { canonicalRef } from "../../../lib/catalogue/bookmark";
 import { redirect } from "next/navigation";
 import { Cockpit } from "../cockpit";
@@ -46,12 +44,6 @@ export default async function Research({
 }
 
 async function ResearchContent({view,tool,query}:{view:string;tool:(typeof toolsIndex)[number];query:Params}) {
-  const restricted = ["impact", "pay", "workload"].includes(view);
-  const verified = (restricted || view === "planner") && !!(await auth.api.getSession({headers: await headers()}))?.user.emailVerified;
-  const signIn = "/account?" + new URLSearchParams({next: insightLink(view, query)});
-  if (restricted && !verified) return <main className="intel"><h1>{tool[1]}</h1>
-    <p>{tool[2]}</p><Link className="button" href={signIn}>Sign in to use this tool</Link>
-    <p><Link href="/dashboard">Research dashboard</Link></p></main>;
   let data;
   try {
     data = await catalogue(query.sample === "1");
@@ -66,7 +58,7 @@ async function ResearchContent({view,tool,query}:{view:string;tool:(typeof tools
       </main>
     );
   }
-  const session = verified ? await researchSession() : null;
+  const session = view === "planner" ? await researchSession() : null;
   const context = view === "planner" && session ? await researchProfile(session.user.id) : undefined;
   const { roles, sample } = data,
     roleView = ["scores", "impact", "pay", "workload"].includes(view);
@@ -143,7 +135,7 @@ async function ResearchContent({view,tool,query}:{view:string;tool:(typeof tools
           </p>
         ))}
       {view === "planner" && (
-        <Planner roles={roles} params={query} sample={sample} preview={!verified} signIn={signIn} context={context} />
+        <Planner roles={roles} params={query} sample={sample} context={context} />
       )}
       {view === "reuse" && (
         <Patterns roles={roles} params={query} sample={sample} />
